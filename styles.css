@@ -159,3 +159,86 @@
 /* T20 reduced-innings Powerplay reference: keep the two-column table compact on mobile. */
 .powerplay-reference-table{min-width:0;max-width:560px}
 .powerplay-reference-table th,.powerplay-reference-table td{text-align:center}
+
+
+/* Dev Form: alternate compact presentation of the same DLS 6.0 controls.
+   The standard DLS 6.0 tab remains unchanged; no duplicate form state is created. */
+#matchForm.dev-form-compact .panel{
+  padding:12px 14px;
+  margin:8px 0;
+  border-radius:12px;
+  box-shadow:0 3px 12px rgba(20,37,62,.045);
+}
+#matchForm.dev-form-compact .panel-heading{
+  align-items:center;
+  gap:9px;
+  margin-bottom:9px;
+}
+#matchForm.dev-form-compact .step-label,
+#matchForm.dev-form-compact .panel-hint{display:none}
+#matchForm.dev-form-compact .panel-heading h2{
+  margin:0;
+  font-size:16px;
+  letter-spacing:-.015em;
+}
+#matchForm.dev-form-compact .field{gap:4px}
+#matchForm.dev-form-compact .field>span{font-size:11px}
+#matchForm.dev-form-compact .field input,
+#matchForm.dev-form-compact .field select{
+  min-height:35px;
+  padding:6px 9px;
+  border-radius:7px;
+  font-size:13px;
+}
+#matchForm.dev-form-compact .field small{font-size:10px;line-height:1.25}
+#matchForm.dev-form-compact .match-panel{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px 12px;
+  align-items:end;
+}
+#matchForm.dev-form-compact .match-panel>.panel-heading{grid-column:1/-1;margin:0}
+#matchForm.dev-form-compact .match-type-row,
+#matchForm.dev-form-compact .field-grid-bottom{display:contents}
+#matchForm.dev-form-compact .match-type-row>.field{grid-column:span 2}
+#matchForm.dev-form-compact .match-panel .field-grid-bottom>.field{grid-column:span 1}
+#matchForm.dev-form-compact .field-grid-bottom{margin:0}
+#matchForm.dev-form-compact .match-panel .field-grid-bottom .field-help{display:none}
+#matchForm.dev-form-compact .panel:not(.match-panel) .panel-heading{margin-bottom:8px}
+#matchForm.dev-form-compact .innings-score-grid{
+  grid-template-columns:minmax(0,1fr);
+  max-width:none;
+  margin:0;
+}
+#matchForm.dev-form-compact .event-list{gap:5px}
+#matchForm.dev-form-compact .event-head{padding-bottom:4px;font-size:9px}
+#matchForm.dev-form-compact .event-row{gap:6px}
+#matchForm.dev-form-compact .event-row input{
+  min-height:33px;
+  padding:5px 8px;
+  font-size:12px;
+  border-radius:7px;
+}
+#matchForm.dev-form-compact .remove-event{width:33px;height:33px}
+#matchForm.dev-form-compact .empty-events{padding:8px 10px;font-size:11px}
+#matchForm.dev-form-compact .calculated-allocation{
+  min-height:0;
+  padding:8px 10px;
+  gap:2px;
+}
+#matchForm.dev-form-compact .calculated-allocation strong{font-size:16px}
+#matchForm.dev-form-compact .calculated-allocation small{font-size:9px}
+#matchForm.dev-form-compact .field-grid-bottom{gap:8px}
+@media(max-width:700px){
+  #matchForm.dev-form-compact .match-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #matchForm.dev-form-compact .match-type-row>.field{grid-column:1/-1}
+  #matchForm.dev-form-compact .match-panel .field-grid-bottom>.field{grid-column:span 1}
+}
+@media(max-width:560px){
+  #matchForm.dev-form-compact .panel{padding:10px 11px;margin:7px 0}
+  #matchForm.dev-form-compact .panel-heading h2{font-size:15px}
+  #matchForm.dev-form-compact .panel-heading .button{min-height:33px;padding:6px 9px;font-size:11px}
+  #matchForm.dev-form-compact .event-row{gap:5px;padding:7px}
+  #matchForm.dev-form-compact .event-row input{min-height:31px}
+  #matchForm.dev-form-compact .remove-event{width:31px;height:31px}
+}
