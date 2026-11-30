@@ -215,6 +215,7 @@
 #matchForm.dev-form-compact>section:nth-of-type(2)>.innings-score-grid{grid-column:1;grid-row:2}
 #matchForm.dev-form-compact>section:nth-of-type(2)>.event-list,
 #matchForm.dev-form-compact>section:nth-of-type(2)>.empty-events{grid-column:2;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{grid-column:2;grid-row:3}
 #matchForm.dev-form-compact>section:nth-of-type(3){
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
