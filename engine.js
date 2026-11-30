@@ -50,10 +50,18 @@ export function ballsToOvers(balls) {
   return `${whole}.${rem}`;
 }
 
-/** Return the second-innings allocation after the first-innings event losses. */
+/** Return the suggested second-innings allocation after first-innings losses.
+ * When the innings ends because all remaining overs are lost (A/a), ICC DLS
+ * uses the completed whole-over position as the starting chase allocation.
+ */
 export function deriveSecondOvers(firstOvers, firstEvents) {
+  const events = firstEvents || [];
+  const allRemainingLost = [...events].reverse().find(event => event.allRemainingLost);
+  if (allRemainingLost) {
+    return ballsToOvers(Math.max(0, Math.floor(allRemainingLost.oversBowled * 6 + 1e-8)));
+  }
   const scheduledBalls = oversToBalls(firstOvers);
-  const lostBalls = (firstEvents || []).reduce((sum, event) => sum + oversToBalls(event.oversLost), 0);
+  const lostBalls = events.reduce((sum, event) => sum + oversToBalls(event.oversLost), 0);
   return ballsToOvers(Math.max(0, scheduledBalls - lostBalls));
 }
 
@@ -300,8 +308,9 @@ export function prepareEvents(rows, scheduledOvers, label = 'Innings') {
   return rows.filter(r => !r._deleted).map((r, index) => {
     const oversBowled = parseOvers(r.oversBowled, `${label} interruption ${index + 1} overs bowled`);
     const lossText = String(r.oversLost ?? '').trim();
+    const allRemainingLost = /^a$/i.test(lossText);
     let oversLost;
-    if (/^a$/i.test(lossText)) {
+    if (allRemainingLost) {
       oversLost = Math.max(0, scheduledOvers - oversBowled - previousLoss);
     } else {
       oversLost = parseOvers(lossText, `${label} interruption ${index + 1} overs lost`);
@@ -309,7 +318,7 @@ export function prepareEvents(rows, scheduledOvers, label = 'Innings') {
     previousLoss += oversLost;
     const wickets = Number(r.wickets);
     const scoreAtEvent = r.scoreAtEvent === '' || r.scoreAtEvent == null ? null : Number(r.scoreAtEvent);
-    return { oversBowled, wickets, oversLost, scoreAtEvent };
+    return { oversBowled, wickets, oversLost, scoreAtEvent, allRemainingLost };
   });
 }
 
