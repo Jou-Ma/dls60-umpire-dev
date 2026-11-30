@@ -484,7 +484,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   const matchOutcome = $('matchOutcome');
   matchOutcome.textContent = '';
   matchOutcome.classList.add('hidden');
-  if (Number(result.finalSecondOvers) === 0 && input.secondEvents.length) {
+  if (input.secondEvents.length && result.ballRows[0]?.oversRemaining === '0.0') {
     const lastEvent = input.secondEvents[input.secondEvents.length - 1];
     const score = Number(lastEvent.scoreAtEvent);
     const wickets = Number(lastEvent.wickets);
