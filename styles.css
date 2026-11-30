@@ -205,6 +205,30 @@
 #matchForm.dev-form-compact .field-grid-bottom{margin:0}
 #matchForm.dev-form-compact .match-panel .field-grid-bottom .field-help{display:none}
 #matchForm.dev-form-compact .panel:not(.match-panel) .panel-heading{margin-bottom:8px}
+#matchForm.dev-form-compact>section:nth-of-type(2){
+  display:grid;
+  grid-template-columns:minmax(155px,.38fr) minmax(0,1.62fr);
+  gap:8px 12px;
+  align-items:start;
+}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.panel-heading{grid-column:1/-1;margin:0}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.innings-score-grid{grid-column:1;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.event-list,
+#matchForm.dev-form-compact>section:nth-of-type(2)>.empty-events{grid-column:2;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(3){
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 12px;
+  align-items:start;
+}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading,
+#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEvents,
+#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty,
+#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1/-1}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{margin:0}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.innings-score-grid{grid-column:1}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{grid-column:2;align-self:stretch}
+
 #matchForm.dev-form-compact .innings-score-grid{
   grid-template-columns:minmax(0,1fr);
   max-width:none;
@@ -233,6 +257,14 @@
   #matchForm.dev-form-compact .match-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
   #matchForm.dev-form-compact .match-type-row>.field{grid-column:1/-1}
   #matchForm.dev-form-compact .match-panel .field-grid-bottom>.field{grid-column:span 1}
+}
+@media(max-width:700px){
+  #matchForm.dev-form-compact>section:nth-of-type(2),
+  #matchForm.dev-form-compact>section:nth-of-type(3){display:block}
+  #matchForm.dev-form-compact>section:nth-of-type(2)>.panel-heading,
+  #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{margin-bottom:8px}
+  #matchForm.dev-form-compact>section:nth-of-type(2)>.innings-score-grid{margin-bottom:8px}
+  #matchForm.dev-form-compact>section:nth-of-type(3)>.innings-score-grid{margin-bottom:8px}
 }
 @media(max-width:560px){
   #matchForm.dev-form-compact .panel{padding:10px 11px;margin:7px 0}
