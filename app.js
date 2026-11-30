@@ -169,6 +169,7 @@ function applyMatchType(type, { presetOvers = true, preserveOtherMinimum = false
   const selected = !!type;
   $('firstOvers').disabled = !selected;
   $('minOversPerSide').disabled = !selected;
+  $('secondOvers').disabled = !selected;
   $('minOversPerSide').readOnly = isFixedMinimum;
   if (!selected) {
     $('firstOvers').value = '';
@@ -575,6 +576,7 @@ $('resetButton').addEventListener('click', () => {
   $('minOversPerSide').disabled = true;
   $('minimumOversHelp').textContent = 'ODI defaults to 20; T20 defaults to 5.';
   $('autoSecondOvers').checked = true;
+  secondOversManuallyEdited = false;
   $('secondOvers').value = '';
   $('secondOvers').disabled = true;
   $('penaltyRuns').value = '0';
@@ -937,6 +939,7 @@ function loadScenario(input) {
   $('firstRuns').value = input.firstRuns;
   $('minOversPerSide').value = input.minOversPerSide ?? (MATCH_TYPES[matchType]?.minOvers ?? '');
   $('autoSecondOvers').checked = true;
+  secondOversManuallyEdited = false;
   $('secondOvers').value = String(input.firstOvers);
   $('penaltyRuns').value = input.penaltyRuns ?? 0;
   $('firstEvents').replaceChildren();
@@ -947,6 +950,10 @@ function loadScenario(input) {
   if (!$('secondEvents').children.length) addEventRow('secondEvents');
   updateEmptyMessages();
   syncSecondOversFromFirst();
+  if (input.autoSecondOvers === false && input.secondOvers != null) {
+    $('secondOvers').value = input.secondOversNotation || formatOvers(input.secondOvers);
+    secondOversManuallyEdited = true;
+  }
   suspendAutoCalculation = false;
   validationStarted = true;
   calculateAndDisplay({ scroll: true });
