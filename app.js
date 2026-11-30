@@ -62,12 +62,12 @@ function addEventRow(containerId, row = {}) {
   wrapper.innerHTML = `
     <label class="event-field"><span>Overs bowled at stoppage</span><input type="text" class="event-overs" inputmode="decimal" placeholder="e.g. 17.3" aria-label="Overs bowled at stoppage"><small class="field-error" aria-live="polite"></small></label>
     <label class="event-field"><span>Runs at stoppage <small>optional</small></span><input type="number" class="event-score" min="0" max="999" step="1" placeholder="e.g. 125" aria-label="Runs at stoppage"><small class="field-error" aria-live="polite"></small></label>
-    <label class="event-field"><span>Wickets down</span><input type="number" class="event-wickets" min="0" max="10" step="1" placeholder="e.g. 3" aria-label="Wickets down at stoppage" value="0"><small class="field-error" aria-live="polite"></small></label>
+    <label class="event-field"><span>Wickets down</span><input type="number" class="event-wickets" min="0" max="10" step="1" placeholder="e.g. 3" aria-label="Wickets down at stoppage"><small class="field-error" aria-live="polite"></small></label>
     <label class="event-field"><span>Overs lost</span><input type="text" class="event-loss" placeholder="e.g. 4.0 or A" aria-label="Overs lost at interruption" autocapitalize="characters" spellcheck="false"><small>Use A for all remaining overs.</small><small class="field-error" aria-live="polite"></small></label>
     <button class="remove-event" type="button" aria-label="Remove interruption">×</button>`;
   wrapper.querySelector('.event-overs').value = row.oversBowled ?? '';
   wrapper.querySelector('.event-score').value = row.scoreAtEvent ?? '';
-  wrapper.querySelector('.event-wickets').value = row.wickets ?? 0;
+  wrapper.querySelector('.event-wickets').value = row.wickets ?? '';
   wrapper.querySelector('.event-loss').value = row.oversLost ?? '';
   wrapper.querySelector('.remove-event').addEventListener('click', () => {
     wrapper.remove();
