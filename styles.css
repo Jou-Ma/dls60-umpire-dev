@@ -286,3 +286,5 @@
 #matchForm.dev-form-compact .match-panel .field-grid-bottom .field-help,#matchForm.dev-form-compact .match-panel .field-grid-bottom .field-hint,#matchForm.dev-form-compact .match-panel .field-grid-bottom small{display:none}
 
 #results.dev-results-compact .result-heading{display:none}
+
+.target-outcome{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff35;color:#ffffff;font-size:15px;font-weight:800;line-height:1.4}.target-outcome.hidden{display:none!important}
