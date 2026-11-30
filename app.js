@@ -10,6 +10,7 @@ let deferredInstallPrompt = null;
 let previousMatchType = $('matchType').value || '';
 let validationStarted = false;
 let suspendAutoCalculation = false;
+let secondOversManuallyEdited = false;
 let uploadInProgress = false;
 
 const MATCH_TYPES = {
@@ -75,7 +76,7 @@ function addEventRow(containerId, row = {}) {
     handleCoreInputChange();
   });
   wrapper.querySelectorAll('input').forEach(input => input.addEventListener('input', () => {
-    if (containerId === 'firstEvents') syncSecondOversFromFirst();
+    if (containerId === 'firstEvents') syncSecondOversFromFirst({ resetManual: true });
     handleCoreInputChange();
   }));
   container.appendChild(wrapper);
@@ -138,19 +139,20 @@ function firstInningsAllocationPreview() {
   }
 }
 
-function syncSecondOversFromFirst() {
-  // The chasing side starts with the first-innings allocation after all
-  // first-innings interruption losses have been applied.
+function syncSecondOversFromFirst({ resetManual = false } = {}) {
+  // Suggest the chase allocation from first-innings losses. The umpire may
+  // override it when the time-based Over Calcs establish a shorter limit.
+  if (resetManual) secondOversManuallyEdited = false;
+  if (secondOversManuallyEdited) return;
   const allocation = firstInningsAllocationPreview();
   $('secondOvers').value = allocation.valid ? allocation.remainingOvers : '';
-  $('autoSecondOvers').checked = true;
 }
-$('autoSecondOvers').addEventListener('change', () => {
-  syncSecondOversFromFirst();
+$('firstOvers').addEventListener('input', () => {
+  syncSecondOversFromFirst({ resetManual: true });
   handleCoreInputChange();
 });
-$('firstOvers').addEventListener('input', () => {
-  syncSecondOversFromFirst();
+$('secondOvers').addEventListener('input', () => {
+  secondOversManuallyEdited = true;
   handleCoreInputChange();
 });
 $('firstRuns').addEventListener('input', handleCoreInputChange);
@@ -382,7 +384,19 @@ function validateFormControls() {
     }
   }
   const allocation = firstInningsAllocationPreview();
-  const secondOvers = allocation.valid ? parseOvers(allocation.remainingOvers) : null;
+  let secondOvers = null;
+  const secondOversText = $('secondOvers').value.trim();
+  if (!secondOversText) {
+    add('secondOvers', 'Enter the actual second-innings overs allocated.');
+  } else {
+    try {
+      secondOvers = parseOvers(secondOversText, 'Second-innings overs allocated');
+      if (secondOvers <= 0 || secondOvers > 100) throw new Error('must be greater than 0 and no more than 100 overs');
+    } catch (error) {
+      add('secondOvers', error.message);
+      secondOvers = null;
+    }
+  }
 
   if (firstOvers != null) {
     errors.push(...validateEventRows('firstEvents', firstOvers, 'First innings', Number.isFinite(firstRuns) ? firstRuns : null));
@@ -407,8 +421,8 @@ function collectInput() {
   const firstEvents = prepareEvents(firstRows, firstOvers, 'First innings');
   const allocation = firstInningsAllocationPreview();
   if (!allocation.valid) throw new Error(allocation.message);
-  const secondOvers = parseOvers(allocation.remainingOvers);
-  syncSecondOversFromFirst();
+  const secondOversNotation = $('secondOvers').value.trim();
+  const secondOvers = parseOvers(secondOversNotation, 'Second-innings overs allocated');
   const secondEvents = prepareEvents(secondRows, secondOvers, 'Second innings');
   const minOversPerSide = Number($('minOversPerSide').value);
   return {
@@ -418,11 +432,11 @@ function collectInput() {
     matchType: $('matchType').value,
     matchTypeLabel: currentMatchTypeLabel(),
     minOversPerSide,
-    autoSecondOvers: true,
+    autoSecondOvers: !secondOversManuallyEdited,
     firstOvers,
     firstRuns,
     secondOvers,
-    secondOversNotation: allocation.remainingOvers,
+    secondOversNotation,
     penaltyRuns: Number($('penaltyRuns').value || 0),
     firstEvents,
     secondEvents,
@@ -432,7 +446,6 @@ function collectInput() {
 }
 
 function calculateAndDisplay({ scroll = false } = {}) {
-  syncSecondOversFromFirst();
   const errors = validateFormControls();
   applyValidationErrors(errors);
   if (errors.length) {
