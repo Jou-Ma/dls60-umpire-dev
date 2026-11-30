@@ -1421,15 +1421,28 @@ if (navigator.onLine) setTimeout(() => uploadPendingMatches({ automatic: true })
 const appTabButtons = Array.from(document.querySelectorAll('[data-app-tab]'));
 const appTabPanels = appTabButtons.map(button => document.getElementById(button.getAttribute('aria-controls')));
 function activateAppTab(name, moveFocus = false) {
-  appTabButtons.forEach((button, index) => {
+  let activeButton = null;
+  appTabButtons.forEach(button => {
     const selected = button.dataset.appTab === name;
     button.classList.toggle('active', selected);
     button.setAttribute('aria-selected', String(selected));
     button.tabIndex = selected ? 0 : -1;
-    if (selected && moveFocus) button.focus();
-    const panel = appTabPanels[index];
-    if (panel) panel.hidden = !selected;
+    if (selected) {
+      activeButton = button;
+      if (moveFocus) button.focus();
+    }
   });
+
+  // DLS 6.0 and Dev Form intentionally share the same live form controls.
+  // This preserves a single set of IDs, event handlers, validation and state.
+  const activePanelId = activeButton?.getAttribute('aria-controls');
+  [...new Set(appTabPanels)].forEach(panel => {
+    if (panel) panel.hidden = panel.id !== activePanelId;
+  });
+  const dlsPanel = document.getElementById('tab-dls');
+  if (dlsPanel && activeButton) dlsPanel.setAttribute('aria-labelledby', activeButton.id);
+  const matchForm = document.getElementById('matchForm');
+  if (matchForm) matchForm.classList.toggle('dev-form-compact', name === 'devform');
 }
 appTabButtons.forEach((button, index) => {
   button.addEventListener('click', () => activateAppTab(button.dataset.appTab));
