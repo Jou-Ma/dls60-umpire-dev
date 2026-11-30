@@ -291,15 +291,17 @@
 .target-outcome{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff35;color:#ffffff;font-size:15px;font-weight:800;line-height:1.4}.target-outcome.hidden{display:none!important}
 
 
-/* Fix: keep second-innings allocation on its own full-width row below first-innings interruptions. */
+/* Align second-innings allocation with the first-innings total-runs field. */
 #matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{
-  grid-column:1/-1 !important;
+  grid-column:1 !important;
   grid-row:3 !important;
+  justify-self:start;
   display:grid;
   grid-template-columns:minmax(0,1fr);
   width:100%;
   min-width:0;
-  margin-top:2px;
+  max-width:100%;
+  margin:2px 0 0;
 }
 #matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation>.field{
   width:100%;
