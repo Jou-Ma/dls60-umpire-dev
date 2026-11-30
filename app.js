@@ -484,23 +484,36 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   const matchOutcome = $('matchOutcome');
   matchOutcome.textContent = '';
   matchOutcome.classList.add('hidden');
-  if (input.secondEvents.length && result.ballRows[0]?.oversRemaining === '0.0') {
+  if (input.secondEvents.length) {
     const lastEvent = input.secondEvents[input.secondEvents.length - 1];
     const score = Number(lastEvent.scoreAtEvent);
     const wickets = Number(lastEvent.wickets);
     const stoppageRow = result.ballRows[0];
-    const parScoreAtEnd = stoppageRow?.par?.[wickets];
-    if (Number.isInteger(score) && Number.isFinite(Number(parScoreAtEnd))) {
-      const par = Number(parScoreAtEnd);
-      const firstTeam = $('reportFirstTeam')?.value.trim() || 'Team 1';
-      const secondTeam = $('reportSecondTeam')?.value.trim() || 'Team 2';
-      const outcomeText = score > par
-        ? `${secondTeam} win by ${score - par} runs`
-        : score < par
-          ? `${firstTeam} win by ${par - score} runs`
-          : 'Match Tied';
-      matchOutcome.textContent = `${outcomeText} (Par score at end = ${par})`;
-      matchOutcome.classList.remove('hidden');
+    const parScoreAtStoppage = stoppageRow?.par?.[wickets];
+    const firstTeam = $('reportFirstTeam')?.value.trim() || 'Team 1';
+    const secondTeam = $('reportSecondTeam')?.value.trim() || 'Team 2';
+
+    if (Number.isInteger(score) && Number.isFinite(Number(parScoreAtStoppage))) {
+      const par = Number(parScoreAtStoppage);
+      const inningsComplete = stoppageRow?.oversRemaining === '0.0';
+
+      // If the chasing side has already passed the revised target before the
+      // innings allocation expires, the match is won immediately by wickets.
+      // When no balls remain, retain the end-of-innings DLS runs-margin result.
+      if (!inningsComplete && score >= result.target) {
+        const wicketsRemaining = Math.max(0, 10 - wickets);
+        const outcomeText = `${secondTeam} win by ${wicketsRemaining} wicket${wicketsRemaining === 1 ? '' : 's'}`;
+        matchOutcome.textContent = `${outcomeText} (Target = ${result.target})`;
+        matchOutcome.classList.remove('hidden');
+      } else if (inningsComplete) {
+        const outcomeText = score > par
+          ? `${secondTeam} win by ${score - par} runs`
+          : score < par
+            ? `${firstTeam} win by ${par - score} runs`
+            : 'Match Tied';
+        matchOutcome.textContent = `${outcomeText} (Par score at end = ${par})`;
+        matchOutcome.classList.remove('hidden');
+      }
     }
   }
   const targetLabel = document.querySelector('.target-label');
