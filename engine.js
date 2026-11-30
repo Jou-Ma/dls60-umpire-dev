@@ -58,7 +58,7 @@ export function deriveSecondOvers(firstOvers, firstEvents) {
   const events = firstEvents || [];
   const allRemainingLost = [...events].reverse().find(event => event.allRemainingLost);
   if (allRemainingLost) {
-    return ballsToOvers(Math.max(0, Math.floor(allRemainingLost.oversBowled * 6 + 1e-8)));
+    return ballsToOvers(Math.max(0, Math.floor(allRemainingLost.oversBowled + 1e-8) * 6));
   }
   const scheduledBalls = oversToBalls(firstOvers);
   const lostBalls = events.reduce((sum, event) => sum + oversToBalls(event.oversLost), 0);
