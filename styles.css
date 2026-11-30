@@ -274,3 +274,13 @@
   #matchForm.dev-form-compact .event-row input{min-height:31px}
   #matchForm.dev-form-compact .remove-event{width:31px;height:31px}
 }
+
+/* Dev Form refinement: continuous white surface, no section title clutter. */
+#matchForm.dev-form-compact{background:#fff;border:1px solid var(--border,#dfe5ec);border-radius:12px;overflow:hidden;padding:0}
+#matchForm.dev-form-compact .panel{background:#fff;border:0;border-radius:0;box-shadow:none;margin:0;padding:10px 12px}
+#matchForm.dev-form-compact>section+section{border-top:1px solid #e6eaf0}
+#matchForm.dev-form-compact .panel-heading h2,#matchForm.dev-form-compact .panel-heading .panel-hint,#matchForm.dev-form-compact .panel-heading .step-label{display:none}
+#matchForm.dev-form-compact .match-panel>.panel-heading{justify-content:flex-end}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.panel-heading,#matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{display:flex;justify-content:flex-end;margin:0;padding:0}
+#matchForm.dev-form-compact .panel-heading-actions{margin-left:auto}
+#matchForm.dev-form-compact .match-panel .field-grid-bottom .field-help,#matchForm.dev-form-compact .match-panel .field-grid-bottom .field-hint,#matchForm.dev-form-compact .match-panel .field-grid-bottom small{display:none}
