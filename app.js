@@ -1442,10 +1442,27 @@ function activateAppTab(name, moveFocus = false) {
   const dlsPanel = document.getElementById('tab-dls');
   if (dlsPanel && activeButton) dlsPanel.setAttribute('aria-labelledby', activeButton.id);
   const matchForm = document.getElementById('matchForm');
-  if (matchForm) matchForm.classList.toggle('dev-form-compact', name === 'devform');
+  // The DLS form defaults to compact mode; its own button switches presentation.
+  if (matchForm && name !== 'dls') matchForm.classList.remove('dev-form-compact');
   const results = document.getElementById('results');
-  if (results) results.classList.toggle('dev-results-compact', name === 'devform');
+  if (results && name !== 'dls') results.classList.remove('dev-results-compact');
 }
+const formModeButton = document.getElementById('formModeButton');
+const matchFormElement = document.getElementById('matchForm');
+const resultsElement = document.getElementById('results');
+let compactFormMode = true;
+function setFormMode(compact) {
+  compactFormMode = compact;
+  matchFormElement?.classList.toggle('dev-form-compact', compact);
+  resultsElement?.classList.toggle('dev-results-compact', compact);
+  if (formModeButton) {
+    formModeButton.textContent = compact ? 'Expanded' : 'Compact';
+    formModeButton.setAttribute('aria-pressed', String(!compact));
+  }
+}
+setFormMode(true);
+formModeButton?.addEventListener('click', () => setFormMode(!compactFormMode));
+
 appTabButtons.forEach((button, index) => {
   button.addEventListener('click', () => activateAppTab(button.dataset.appTab));
   button.addEventListener('keydown', event => {
