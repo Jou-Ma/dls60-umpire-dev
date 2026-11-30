@@ -450,3 +450,24 @@ For each formal product release, record:
 - Local saved records are device/browser-specific unless uploaded to the separately configured private archive.
 
 **Release metadata:** The application footer and release-facing documentation identify the release as **Version 1.0 · Build 0.5.4 · ICC DLS 6.0**. The calculation logic remains the Build 0.5.4 implementation; the release metadata does not represent a new calculation build.
+
+
+### Build 0.5.5 — All-remaining-overs-lost handling and editable chase allocation
+
+**Date:** 30 November 2026  
+**Status:** Implemented in Development; user testing pending
+
+**Changes introduced:**
+- Support `A` / `a` in an interruption's **Overs lost** field as all remaining overs lost.
+- For a first-innings event marked `A`, suggest the completed whole-over position as the second-innings starting allocation, matching the supplied ICC DLS 6.0 reference behaviour (19.4 and 19.1 both suggest 19 overs).
+- Make **Second-innings overs allocated** visible and editable. It is initially suggested from the first-innings calculation but can be overridden using the available time established through Over Calcs.
+- Preserve automatic suggestions when first-innings inputs change, while preserving a manual second-innings allocation until first-innings inputs are changed.
+- Keep numeric overs-lost input and the DLS resource calculation model unchanged.
+- Bump the Development service-worker cache from v38 to v39.
+
+**Acceptance tests supplied by the user (app testing pending):**
+1. 113 runs, 6 wickets, 19.4 overs, Overs lost `a` → suggested second innings 19 overs; target 113.
+2. Same inputs with 19.1 overs → suggested second innings 19 overs; target 116.
+3. USSA B regression: 134/6 at 19.4, Overs lost `a` → first-innings target 133; override second-innings allocation to 15 overs → target 113.
+
+**Validation status:** Source changes committed. Browser execution, official-JAR comparison, and user acceptance testing remain outstanding. Production is unchanged.
