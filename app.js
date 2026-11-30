@@ -1443,6 +1443,8 @@ function activateAppTab(name, moveFocus = false) {
   if (dlsPanel && activeButton) dlsPanel.setAttribute('aria-labelledby', activeButton.id);
   const matchForm = document.getElementById('matchForm');
   if (matchForm) matchForm.classList.toggle('dev-form-compact', name === 'devform');
+  const results = document.getElementById('results');
+  if (results) results.classList.toggle('dev-results-compact', name === 'devform');
 }
 appTabButtons.forEach((button, index) => {
   button.addEventListener('click', () => activateAppTab(button.dataset.appTab));
