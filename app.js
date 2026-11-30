@@ -481,6 +481,28 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   $('resultTitle').textContent = input.matchName || (result.noResult ? 'No result' : 'Revised target');
   $('resultSub').textContent = `${input.matchTypeLabel} · First innings: ${input.firstOvers} overs / ${input.firstRuns} runs · chasing allocation: ${formatOvers(input.secondOvers)} overs`;
   $('targetNumber').textContent = result.target.toLocaleString('en-ZA');
+  const matchOutcome = $('matchOutcome');
+  matchOutcome.textContent = '';
+  matchOutcome.classList.add('hidden');
+  if (Number(result.finalSecondOvers) === 0 && input.secondEvents.length) {
+    const lastEvent = input.secondEvents[input.secondEvents.length - 1];
+    const score = Number(lastEvent.scoreAtEvent);
+    const wickets = Number(lastEvent.wickets);
+    const stoppageRow = result.ballRows[0];
+    const parScoreAtEnd = stoppageRow?.par?.[wickets];
+    if (Number.isInteger(score) && Number.isFinite(Number(parScoreAtEnd))) {
+      const par = Number(parScoreAtEnd);
+      const firstTeam = $('reportFirstTeam')?.value.trim() || 'Team 1';
+      const secondTeam = $('reportSecondTeam')?.value.trim() || 'Team 2';
+      const outcomeText = score > par
+        ? `${secondTeam} win by ${score - par} runs`
+        : score < par
+          ? `${firstTeam} win by ${par - score} runs`
+          : 'Match Tied';
+      matchOutcome.textContent = `${outcomeText} (Par score at end = ${par})`;
+      matchOutcome.classList.remove('hidden');
+    }
+  }
   const targetLabel = document.querySelector('.target-label');
   targetLabel.textContent = result.noResult ? 'PROVISIONAL DLS TARGET · NO RESULT' : 'SECOND INNINGS TARGET';
   const outcome = $('minimumOversOutcome');
