@@ -76,6 +76,9 @@
         </div>
         <div id="firstEvents" class="event-list"></div>
         <div id="firstEmpty" class="empty-events">No first-innings interruptions entered.</div>
+        <div class="field-grid field-grid-2 innings-score-grid">
+          <label class="field"><span>Second-innings overs allocated</span><input id="secondOvers" type="text" inputmode="decimal" placeholder="Calculated from first innings" aria-describedby="secondOversHelp" required><small id="secondOversHelp" class="field-help">Suggested from the first-innings calculation. Amend this when the Over Calcs tables establish a different available allocation. Use cricket notation, e.g. 15 or 19.4.</small><small class="field-error" aria-live="polite"></small></label>
+        </div>
       </section>
 
       <section class="panel">
@@ -85,9 +88,6 @@
         </div>
         <div id="secondEvents" class="event-list"></div>
         <div id="secondEmpty" class="empty-events">No second-innings interruptions entered.</div>
-        <div class="field-grid field-grid-2 innings-score-grid">
-          <label class="field"><span>Second-innings overs allocated</span><input id="secondOvers" type="text" inputmode="decimal" placeholder="Calculated from first innings" aria-describedby="secondOversHelp" required><small id="secondOversHelp" class="field-help">Suggested from the first-innings calculation. Amend this when the Over Calcs tables establish a different available allocation. Use cricket notation, e.g. 15 or 19.4.</small><small class="field-error" aria-live="polite"></small></label>
-        </div>
         <div class="calculated-allocation calculated-allocation-inline"><span>Overs remaining after second-innings interruptions</span><strong id="calculatedSecondOvers">—</strong><small>Calculated from the allocated overs and any second-innings losses</small></div>
         <div class="field-grid field-grid-2 innings-score-grid penalty-award-row">
           <label class="field"><span>Penalty runs awarded to Team 1 while Team 2 is batting <small>optional</small></span><input id="penaltyRuns" type="number" min="0" max="999" step="1" value="0"><small class="field-error" aria-live="polite"></small></label>

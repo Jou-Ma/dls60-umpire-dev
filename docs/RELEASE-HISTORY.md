@@ -471,3 +471,14 @@ For each formal product release, record:
 3. USSA B regression: 134/6 at 19.4, Overs lost `a` → first-innings target 133; override second-innings allocation to 15 overs → target 113.
 
 **Validation status:** Source changes committed. Browser execution, official-JAR comparison, and user acceptance testing remain outstanding. Production is unchanged.
+
+
+### Development UX adjustment — chase allocation placement
+
+**Date:** 30 November 2026  
+**Status:** Development change for user testing; Production unchanged.
+
+- Move **Second-innings overs allocated** from the chasing-team interruptions section to immediately below the first-innings interruption entries.
+- Keep the field editable and retain its existing ID, validation, calculation behaviour, and help text.
+- Leave the calculated overs remaining display with the second-innings interruption section.
+- No calculation-engine or result logic changes.
