@@ -284,3 +284,5 @@
 #matchForm.dev-form-compact>section:nth-of-type(2)>.panel-heading,#matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{display:flex;justify-content:flex-end;margin:0;padding:0}
 #matchForm.dev-form-compact .panel-heading-actions{margin-left:auto}
 #matchForm.dev-form-compact .match-panel .field-grid-bottom .field-help,#matchForm.dev-form-compact .match-panel .field-grid-bottom .field-hint,#matchForm.dev-form-compact .match-panel .field-grid-bottom small{display:none}
+
+#results.dev-results-compact .result-heading{display:none}
