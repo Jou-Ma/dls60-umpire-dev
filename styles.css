@@ -215,17 +215,16 @@
 #matchForm.dev-form-compact>section:nth-of-type(2)>.innings-score-grid{grid-column:1;grid-row:2}
 #matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-wrap{grid-column:2;grid-row:2}
 #matchForm.dev-form-compact>section:nth-of-type(2)>.empty-events{grid-column:2;grid-row:3}
-#matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-note{grid-column:2;grid-row:4}
-#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{grid-column:2;grid-row:5}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-note{grid-column:2;grid-row:3}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{grid-column:1;grid-row:2}
 #matchForm.dev-form-compact>section:nth-of-type(3){
   display:grid;
   grid-template-columns:minmax(155px,.38fr) minmax(0,1.62fr);
   gap:8px 12px;
   align-items:start;
 }
-#matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading,
-#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1/-1}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap{grid-column:2;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{grid-column:1/-1}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation{grid-column:1;grid-row:2}\n#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap{grid-column:2;grid-row:2}
 #matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty{grid-column:2;grid-row:3}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note{grid-column:2;grid-row:4}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{
@@ -234,7 +233,7 @@
 }
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{margin:0}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.innings-score-grid{grid-column:1}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{grid-column:2;align-self:stretch}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{grid-column:2;align-self:stretch}\n#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1;grid-row:5;align-self:stretch}
 
 #matchForm.dev-form-compact .innings-score-grid{
   grid-template-columns:minmax(0,1fr);
@@ -297,22 +296,18 @@
 .target-outcome{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff35;color:#ffffff;font-size:15px;font-weight:800;line-height:1.4}.target-outcome.hidden{display:none!important}
 
 
-/* Align second-innings allocation with the first-innings total-runs field. */
-#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{
-  grid-column:1 !important;
-  grid-row:3 !important;
-  justify-self:start;
+/* Keep second-innings controls in the left rail beside the chase interruption table. */
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation,
+#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{
   display:grid;
   grid-template-columns:minmax(0,1fr);
   width:100%;
   min-width:0;
   max-width:100%;
-  margin:2px 0 0;
+  margin:0;
 }
-#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation>.field{
-  width:100%;
-  min-width:0;
-}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation>.field,
+#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row>.field{width:100%;min-width:0}
 
 
 /* Development: interruption events use one shared table header per innings. */
