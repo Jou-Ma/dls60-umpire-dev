@@ -64,7 +64,10 @@ function addEventRow(containerId, row = {}) {
     <td><div class="event-field"><input type="number" class="event-score" min="0" max="999" step="1" placeholder="e.g. 125" aria-label="Runs at stoppage"><small class="field-error" aria-live="polite"></small></div></td>
     <td><div class="event-field"><input type="number" class="event-wickets" min="0" max="10" step="1" placeholder="e.g. 3" aria-label="Wickets down at stoppage"><small class="field-error" aria-live="polite"></small></div></td>
     <td><div class="event-field"><input type="text" class="event-loss" placeholder="e.g. 4.0 or A" aria-label="Overs lost at interruption" autocapitalize="characters" spellcheck="false"><small class="field-error" aria-live="polite"></small></div></td>
-    <td class="event-action-cell"><button class="remove-event" type="button" aria-label="Remove interruption">×</button></td>`;
+    <td class="event-action-cell">
+      <button class="remove-event" type="button" aria-label="Remove interruption" title="Remove row">×</button>
+      <button class="add-event" type="button" aria-label="Add interruption row" title="Add row">+</button>
+    </td>`;
   wrapper.querySelector('.event-overs').value = row.oversBowled ?? '';
   wrapper.querySelector('.event-score').value = row.scoreAtEvent ?? '';
   wrapper.querySelector('.event-wickets').value = row.wickets ?? '';
@@ -74,6 +77,9 @@ function addEventRow(containerId, row = {}) {
     updateEmptyMessages();
     if (containerId === 'firstEvents') syncSecondOversFromFirst();
     handleCoreInputChange();
+  });
+  wrapper.querySelector('.add-event').addEventListener('click', () => {
+    addEventRow(containerId);
   });
   wrapper.querySelectorAll('input').forEach(input => input.addEventListener('input', () => {
     if (containerId === 'firstEvents') syncSecondOversFromFirst({ resetManual: true });
@@ -91,8 +97,6 @@ function updateEmptyMessages() {
   $('firstEmpty').style.display = $('firstEvents').children.length ? 'none' : 'block';
   $('secondEmpty').style.display = $('secondEvents').children.length ? 'none' : 'block';
 }
-$('addFirstEvent').addEventListener('click', () => addEventRow('firstEvents'));
-$('addSecondEvent').addEventListener('click', () => addEventRow('secondEvents'));
 
 // Start a new match with one blank interruption row in each innings.
 addEventRow('firstEvents');
