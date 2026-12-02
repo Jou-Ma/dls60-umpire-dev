@@ -234,7 +234,7 @@
   grid-column:2;
   grid-row:4;
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,208px));
+  grid-template-columns:repeat(3,minmax(0,208px));
   gap:12px;
   align-items:stretch;
   justify-content:start;
@@ -450,4 +450,27 @@
   }
   #matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.calculated-allocation,
   #matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.penalty-award-row{max-width:none}
+}
+
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.target-outcome{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  margin:0;
+  padding:10px 12px;
+  border:1px solid #dbe2eb;
+  border-radius:9px;
+  background:#f5f7fa;
+  color:var(--navy);
+  font-size:12px;
+  line-height:1.45;
+  font-weight:700;
+  min-height:64px;
+}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.target-outcome:not(.hidden){display:flex}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.target-outcome::before{content:"MATCH RESULT";font-size:10px;letter-spacing:.12em;color:#40516a;font-weight:800}
+@media(max-width:700px){
+  #matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.target-outcome{grid-column:1/-1;max-width:none}
 }
