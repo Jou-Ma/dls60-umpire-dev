@@ -31,14 +31,14 @@ function setConnectionStatus() {
   el.classList.toggle('offline', !online);
   el.lastElementChild.textContent = online ? 'Online · offline-ready' : 'Offline · calculating locally';
 }
-window.addEventListener('online', () => { setConnectionStatus();
+window.addEventListener('online', () => { setConnectionStatus(); uploadPendingMatches({ automatic: true }); });
+window.addEventListener('offline', setConnectionStatus);
+setConnectionStatus();
 
 // Footer and exported match metadata use the single release definition.
 const versionLabel = `Version ${RELEASE.version} · Build ${RELEASE.build}`;
 const versionFooter = $('appVersion');
-if (versionFooter) versionFooter.textContent = `DEVELOPMENT · ${versionLabel}`; uploadPendingMatches({ automatic: true }); });
-window.addEventListener('offline', setConnectionStatus);
-setConnectionStatus();
+if (versionFooter) versionFooter.textContent = `DEVELOPMENT · ${versionLabel}`;
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {}));
