@@ -99,8 +99,13 @@ function updateEmptyMessages() {
 }
 
 // Start a new match with one blank interruption row in each innings.
+// Suppress calculation while the initial rows are being mounted.
+suspendAutoCalculation = true;
 addEventRow('firstEvents');
 addEventRow('secondEvents');
+suspendAutoCalculation = false;
+updateEmptyMessages();
+syncSecondOversFromFirst();
 
 function readEventRows(containerId) {
   return [...$(containerId).querySelectorAll('.event-row')].map(row => ({
