@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dls60-umpire-dev-shell-v69';
+const CACHE_NAME = 'dls60-umpire-dev-shell-v70';
 const APP_SHELL = [
   './', './index.html', './styles.css', './app.js', './engine.js',
   './manifest.webmanifest', './report.js', './match-record.js', './icon.svg'
