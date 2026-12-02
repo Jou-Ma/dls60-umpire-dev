@@ -1,7 +1,7 @@
-const CACHE_NAME = 'dls60-umpire-dev-shell-v70';
+const CACHE_NAME = 'dls60-umpire-dev-shell-v71';
 const APP_SHELL = [
   './', './index.html', './styles.css', './app.js', './engine.js',
-  './manifest.webmanifest', './report.js', './match-record.js', './icon.svg'
+  './manifest.webmanifest', './report.js', './match-record.js', './release.js', './icon.svg'
 ];
 
 self.addEventListener('install', event => {
