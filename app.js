@@ -94,8 +94,8 @@ function addEventRow(containerId, row = {}) {
   }
 }
 function updateEmptyMessages() {
-  $('firstEmpty').style.display = $('firstEvents').children.length ? 'none' : 'block';
-  $('secondEmpty').style.display = $('secondEvents').children.length ? 'none' : 'block';
+  $('firstEmpty').style.display = $('firstEvents').children.length ? 'none' : 'flex';
+  $('secondEmpty').style.display = $('secondEvents').children.length ? 'none' : 'flex';
 }
 $('addFirstEventEmpty').addEventListener('click', () => addEventRow('firstEvents'));
 $('addSecondEventEmpty').addEventListener('click', () => addEventRow('secondEvents'));
