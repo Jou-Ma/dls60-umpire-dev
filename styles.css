@@ -84,7 +84,9 @@
 .upload-status{font-size:11px;color:#63748b;margin:0;line-height:1.45}
 #syncNow:disabled{opacity:.55;cursor:wait}
 @media(max-width:650px){.capturer-grid{grid-template-columns:1fr}.upload-box-heading,.upload-actions{align-items:stretch;flex-direction:column}.upload-config-actions{align-items:stretch;flex-direction:column}.upload-config-actions .button,.upload-actions .button{width:100%}}
-\n\n/* Version 2.0 Development prototype: top-level application tabs */
+
+
+/* Version 2.0 Development prototype: top-level application tabs */
 .app-tabs{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid var(--line);margin:0 0 22px;padding:0 2px;scrollbar-width:thin}
 .app-tab{flex:0 0 auto;border:0;border-bottom:3px solid transparent;background:transparent;color:#718097;padding:13px 17px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
 .app-tab:hover{color:var(--navy2);background:#eaf0f8}
@@ -224,16 +226,18 @@
   align-items:start;
 }
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{grid-column:1/-1}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation{grid-column:1;grid-row:2}\n#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap{grid-column:2;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation{grid-column:1;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap{grid-column:2;grid-row:2}
 #matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty{grid-column:2;grid-row:3}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note{grid-column:2;grid-row:4}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note{grid-column:2;grid-row:3}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{
   grid-column:2;
-  grid-row:5;
+  grid-row:4;
 }
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{margin:0}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.innings-score-grid{grid-column:1}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{grid-column:2;align-self:stretch}\n#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1;grid-row:5;align-self:stretch}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{grid-column:2;align-self:stretch}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1;grid-row:4;align-self:stretch}
 
 #matchForm.dev-form-compact .innings-score-grid{
   grid-template-columns:minmax(0,1fr);
