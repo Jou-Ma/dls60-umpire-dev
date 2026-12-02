@@ -1,6 +1,7 @@
 import { calculateMatch, parseOvers, prepareEvents, ballsToOvers, oversToBalls, deriveSecondOvers } from './engine.js';
 import { evaluateReportReadiness, describeReportOutcome } from './report.js';
 import { createMatchArchiveRecord } from './match-record.js';
+import { RELEASE } from './release.js';
 
 const $ = (id) => document.getElementById(id);
 let currentResult = null;
@@ -30,7 +31,12 @@ function setConnectionStatus() {
   el.classList.toggle('offline', !online);
   el.lastElementChild.textContent = online ? 'Online · offline-ready' : 'Offline · calculating locally';
 }
-window.addEventListener('online', () => { setConnectionStatus(); uploadPendingMatches({ automatic: true }); });
+window.addEventListener('online', () => { setConnectionStatus();
+
+// Footer and exported match metadata use the single release definition.
+const versionLabel = `Version ${RELEASE.version} · Build ${RELEASE.build}`;
+const versionFooter = $('appVersion');
+if (versionFooter) versionFooter.textContent = `DEVELOPMENT · ${versionLabel}`; uploadPendingMatches({ automatic: true }); });
 window.addEventListener('offline', setConnectionStatus);
 setConnectionStatus();
 
@@ -657,7 +663,7 @@ function safeFilename(value) {
 }
 function scenarioDocument() {
   if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
-  return { app: 'DLS 6.0 Umpire Calculator', appVersion: '0.5.5', exportedAt: new Date().toISOString(), input: currentInput, resultSummary: { target: currentResult.target, lambda: currentResult.lambda, adjustmentFactor: currentResult.adjustmentFactor, noResult: currentResult.noResult } };
+  return { app: 'DLS 6.0 Umpire Calculator', appVersion: `${RELEASE.version} · ${RELEASE.build}`, exportedAt: new Date().toISOString(), input: currentInput, resultSummary: { target: currentResult.target, lambda: currentResult.lambda, adjustmentFactor: currentResult.adjustmentFactor, noResult: currentResult.noResult } };
 }
 function getReportReadiness() {
   return evaluateReportReadiness({
