@@ -493,7 +493,8 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   $('resultSub').textContent = `${input.matchTypeLabel} · First innings: ${input.firstOvers} overs / ${input.firstRuns} runs · chasing allocation: ${formatOvers(input.secondOvers)} overs`;
   $('targetNumber').textContent = result.target.toLocaleString('en-ZA');
   const matchOutcome = $('matchOutcome');
-  matchOutcome.textContent = '';
+  $('summaryTargetNumber').textContent = result.target.toLocaleString('en-ZA');
+  $('matchOutcomeText').textContent = '';
   matchOutcome.classList.add('hidden');
   if (input.secondEvents.length) {
     const lastEvent = input.secondEvents[input.secondEvents.length - 1];
@@ -514,7 +515,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
       if (!inningsComplete && score >= result.target) {
         const wicketsRemaining = Math.max(0, 10 - wickets);
         const outcomeText = `${secondTeam} win by ${wicketsRemaining} wicket${wicketsRemaining === 1 ? '' : 's'}`;
-        matchOutcome.textContent = `${outcomeText} (Target = ${result.target})`;
+        $('matchOutcomeText').textContent = outcomeText;
         matchOutcome.classList.remove('hidden');
       } else if (inningsComplete) {
         const outcomeText = score > par
@@ -522,7 +523,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
           : score < par
             ? `${firstTeam} win by ${par - score} runs`
             : 'Match Tied';
-        matchOutcome.textContent = `${outcomeText} (Par score at end = ${par})`;
+        $('matchOutcomeText').textContent = outcomeText;
         matchOutcome.classList.remove('hidden');
       }
     }
