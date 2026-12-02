@@ -218,14 +218,23 @@
 #matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{grid-column:2;grid-row:3}
 #matchForm.dev-form-compact>section:nth-of-type(3){
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(155px,.38fr) minmax(0,1.62fr);
   gap:8px 12px;
   align-items:start;
 }
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading,
-#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEvents,
-#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty,
 #matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1/-1}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap,
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note,
+#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty{
+  grid-column:2;
+  grid-row:2;
+}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note{grid-row:3}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{
+  grid-column:2;
+  grid-row:4;
+}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{margin:0}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.innings-score-grid{grid-column:1}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{grid-column:2;align-self:stretch}
