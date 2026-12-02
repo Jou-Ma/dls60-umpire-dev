@@ -213,10 +213,10 @@
 }
 #matchForm.dev-form-compact>section:nth-of-type(2)>.panel-heading{grid-column:1/-1;margin:0}
 #matchForm.dev-form-compact>section:nth-of-type(2)>.innings-score-grid{grid-column:1;grid-row:2}
-#matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-wrap,
-#matchForm.dev-form-compact>section:nth-of-type(2)>.empty-events{grid-column:2;grid-row:2}
-#matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-note{grid-column:2;grid-row:3}
-#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{grid-column:2;grid-row:4}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-wrap{grid-column:2;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.empty-events{grid-column:2;grid-row:3}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-note{grid-column:2;grid-row:4}
+#matchForm.dev-form-compact>section:nth-of-type(2)>.second-overs-allocation{grid-column:2;grid-row:5}
 #matchForm.dev-form-compact>section:nth-of-type(3){
   display:grid;
   grid-template-columns:minmax(155px,.38fr) minmax(0,1.62fr);
@@ -225,15 +225,12 @@
 }
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading,
 #matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row{grid-column:1/-1}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap,
-#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty{
-  grid-column:2;
-  grid-row:2;
-}
-#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note{grid-column:2;grid-row:3}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-wrap{grid-column:2;grid-row:2}
+#matchForm.dev-form-compact>section:nth-of-type(3)>#secondEmpty{grid-column:2;grid-row:3}
+#matchForm.dev-form-compact>section:nth-of-type(3)>.event-table-note{grid-column:2;grid-row:4}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.calculated-allocation{
   grid-column:2;
-  grid-row:4;
+  grid-row:5;
 }
 #matchForm.dev-form-compact>section:nth-of-type(3)>.panel-heading{margin:0}
 #matchForm.dev-form-compact>section:nth-of-type(3)>.innings-score-grid{grid-column:1}
@@ -418,3 +415,17 @@
 }
 .empty-events .empty-add-event:hover{background:#c5edcf}
 .empty-events .empty-add-event:focus-visible{outline:3px solid #78a5f5;outline-offset:2px}
+
+/* Keep the empty-table recovery action on its own line below the table. */
+.event-table-wrap~.empty-events{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  min-height:40px;
+  padding:6px 10px;
+  text-align:right;
+  border:1px dashed #d8e0ea;
+  border-radius:8px;
+}
+.event-table-wrap~.empty-events .empty-add-event{flex:0 0 28px;margin:0}
