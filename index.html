@@ -89,12 +89,17 @@
         </div>
         <div class="event-table-wrap"><table class="event-table" aria-label="Second innings interruption events"><thead><tr><th scope="col">Overs bowled</th><th scope="col">Runs</th><th scope="col">Wickets</th><th scope="col">Overs lost</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="secondEvents"></tbody></table></div><p class="event-table-note">Use A in Overs lost to indicate all remaining overs.</p>
         <div id="secondEmpty" class="empty-events">No second-innings interruptions entered. <button id="addSecondEventEmpty" class="add-event empty-add-event" type="button">+</button></div>
-        <div class="second-innings-bottom-controls">
         <div class="field-grid field-grid-2 innings-score-grid penalty-award-row">
           <label class="field"><span>Penalty runs awarded to Team 1 while Team 2 is batting <small>optional</small></span><input id="penaltyRuns" type="number" min="0" max="999" step="1" value="0"><small class="field-error" aria-live="polite"></small></label>
         </div>
+        <div class="second-innings-bottom-controls">
         <div class="calculated-allocation calculated-allocation-inline"><span>Overs remaining after second-innings interruptions</span><strong id="calculatedSecondOvers">—</strong><small>Calculated from the allocated overs and any second-innings losses</small></div>
-        <div class="calculated-allocation calculated-allocation-inline target-outcome hidden" id="matchOutcome" role="status" aria-live="polite"></div>
+        <div class="target-summary-card hidden" id="matchOutcome" role="status" aria-live="polite">
+          <div class="target-label">SECOND INNINGS TARGET</div>
+          <div class="target-number" id="summaryTargetNumber">—</div>
+          <div class="target-caption">Runs to win</div>
+          <div class="target-outcome-text" id="matchOutcomeText"></div>
+        </div>
         </div>
       </section>
 
