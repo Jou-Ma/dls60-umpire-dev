@@ -46,11 +46,17 @@ export function evaluateReportReadiness({
       return { eligible: false, code: 'invalid-overs', message: error.message };
     }
     const finalBalls = oversToBalls(finalOvers);
-    const allocationBalls = oversToBalls(Number(result.finalSecondOvers));
+    // result.finalSecondOvers and interruption overs use cricket notation
+    // (e.g. "22.3" means 22 overs and 3 balls), not decimal overs.
+    const allocationBalls = oversToBalls(parseOvers(String(result.finalSecondOvers), 'Revised chase length'));
     if (finalBalls > allocationBalls) {
       return { eligible: false, code: 'overs-over-allocation', message: 'Overs at finish cannot exceed the revised chase length.' };
     }
-    const latestStoppageBalls = events.reduce((max, event) => Math.max(max, oversToBalls(Number(event.oversBowled))), 0);
+    const latestStoppageBalls = events.reduce((max, event) => {
+      const stoppageText = String(event.oversBowled ?? '').trim();
+      if (!stoppageText) return max;
+      return Math.max(max, oversToBalls(parseOvers(stoppageText, 'Second-innings interruption overs')));
+    }, 0);
     if (finalBalls < latestStoppageBalls) {
       return { eligible: false, code: 'overs-before-event', message: 'Overs at finish cannot be earlier than the latest second-innings interruption.' };
     }
