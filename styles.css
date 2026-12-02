@@ -383,3 +383,14 @@
   height:32px!important;
   padding:0!important;
 }
+
+
+/* Row-level interruption actions: delete followed by add. */
+.event-table th:nth-child(5){width:84px}
+.event-table tbody tr.event-row .event-action-cell{width:84px;white-space:nowrap}
+.event-table .remove-event,.event-table .add-event{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 2px;padding:0;border:1px solid transparent;border-radius:7px;font:inherit;font-size:19px;font-weight:800;line-height:1;cursor:pointer}
+.event-table .remove-event{background:#fff0ef;border-color:#f2ceca;color:#b42318}
+.event-table .remove-event:hover{background:#ffe2df}
+.event-table .add-event{background:#d9f4df;border-color:#b5e5c0;color:#176b35}
+.event-table .add-event:hover{background:#c5edcf}
+.event-table .remove-event:focus-visible,.event-table .add-event:focus-visible{outline:3px solid #78a5f5;outline-offset:2px}
