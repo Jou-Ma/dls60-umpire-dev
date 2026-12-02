@@ -52,11 +52,12 @@ export function evaluateReportReadiness({
     if (finalBalls > allocationBalls) {
       return { eligible: false, code: 'overs-over-allocation', message: 'Overs at finish cannot exceed the revised chase length.' };
     }
-    const latestStoppageBalls = events.reduce((max, event) => {
-      const stoppageText = String(event.oversBowled ?? '').trim();
-      if (!stoppageText) return max;
-      return Math.max(max, oversToBalls(parseOvers(stoppageText, 'Second-innings interruption overs')));
-    }, 0);
+    // Prepared interruption overs are already numeric overs (e.g. 22.5
+    // represents 22 overs and 3 balls), unlike the displayed allocation string.
+    const latestStoppageBalls = events.reduce(
+      (max, event) => Math.max(max, oversToBalls(Number(event.oversBowled))),
+      0
+    );
     if (finalBalls < latestStoppageBalls) {
       return { eligible: false, code: 'overs-before-event', message: 'Overs at finish cannot be earlier than the latest second-innings interruption.' };
     }
