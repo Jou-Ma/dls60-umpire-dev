@@ -394,3 +394,27 @@
 .event-table .add-event{background:#d9f4df;border-color:#b5e5c0;color:#176b35}
 .event-table .add-event:hover{background:#c5edcf}
 .event-table .remove-event:focus-visible,.event-table .add-event:focus-visible{outline:3px solid #78a5f5;outline-offset:2px}
+
+.event-table-wrap~.empty-events .empty-add-event{
+  vertical-align:middle;
+  margin-left:8px;
+}
+.empty-events .empty-add-event{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  padding:0;
+  border:1px solid #b5e5c0;
+  border-radius:7px;
+  background:#d9f4df;
+  color:#176b35;
+  font:inherit;
+  font-size:19px;
+  font-weight:800;
+  line-height:1;
+  cursor:pointer;
+}
+.empty-events .empty-add-event:hover{background:#c5edcf}
+.empty-events .empty-add-event:focus-visible{outline:3px solid #78a5f5;outline-offset:2px}
