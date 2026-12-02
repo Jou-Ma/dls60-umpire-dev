@@ -97,6 +97,8 @@ function updateEmptyMessages() {
   $('firstEmpty').style.display = $('firstEvents').children.length ? 'none' : 'block';
   $('secondEmpty').style.display = $('secondEvents').children.length ? 'none' : 'block';
 }
+$('addFirstEventEmpty').addEventListener('click', () => addEventRow('firstEvents'));
+$('addSecondEventEmpty').addEventListener('click', () => addEventRow('secondEvents'));
 
 // Start a new match with one blank interruption row in each innings.
 // Suppress calculation while the initial rows are being mounted.
