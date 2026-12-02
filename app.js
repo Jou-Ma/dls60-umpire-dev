@@ -57,14 +57,14 @@ function formatOvers(value) {
 
 function addEventRow(containerId, row = {}) {
   const container = $(containerId);
-  const wrapper = document.createElement('div');
+  const wrapper = document.createElement('tr');
   wrapper.className = 'event-row';
   wrapper.innerHTML = `
-    <label class="event-field"><span>${containerId === "secondEvents" ? "2nd inn Overs bowled at stoppage" : "Overs bowled at stoppage"}</span><input type="text" class="event-overs" inputmode="decimal" placeholder="e.g. 17.3" aria-label="Overs bowled at stoppage"><small class="field-error" aria-live="polite"></small></label>
-    <label class="event-field"><span>Runs at stoppage <small>optional</small></span><input type="number" class="event-score" min="0" max="999" step="1" placeholder="e.g. 125" aria-label="Runs at stoppage"><small class="field-error" aria-live="polite"></small></label>
-    <label class="event-field"><span>Wickets down</span><input type="number" class="event-wickets" min="0" max="10" step="1" placeholder="e.g. 3" aria-label="Wickets down at stoppage"><small class="field-error" aria-live="polite"></small></label>
-    <label class="event-field"><span>Overs lost</span><input type="text" class="event-loss" placeholder="e.g. 4.0 or A" aria-label="Overs lost at interruption" autocapitalize="characters" spellcheck="false"><small>Use A for all remaining overs.</small><small class="field-error" aria-live="polite"></small></label>
-    <button class="remove-event" type="button" aria-label="Remove interruption">×</button>`;
+    <td><div class="event-field"><input type="text" class="event-overs" inputmode="decimal" placeholder="e.g. 17.3" aria-label="Overs bowled at stoppage"><small class="field-error" aria-live="polite"></small></div></td>
+    <td><div class="event-field"><input type="number" class="event-score" min="0" max="999" step="1" placeholder="e.g. 125" aria-label="Runs at stoppage"><small class="field-error" aria-live="polite"></small></div></td>
+    <td><div class="event-field"><input type="number" class="event-wickets" min="0" max="10" step="1" placeholder="e.g. 3" aria-label="Wickets down at stoppage"><small class="field-error" aria-live="polite"></small></div></td>
+    <td><div class="event-field"><input type="text" class="event-loss" placeholder="e.g. 4.0 or A" aria-label="Overs lost at interruption" autocapitalize="characters" spellcheck="false"><small class="field-error" aria-live="polite"></small></div></td>
+    <td class="event-action-cell"><button class="remove-event" type="button" aria-label="Remove interruption">×</button></td>`;
   wrapper.querySelector('.event-overs').value = row.oversBowled ?? '';
   wrapper.querySelector('.event-score').value = row.scoreAtEvent ?? '';
   wrapper.querySelector('.event-wickets').value = row.wickets ?? '';
