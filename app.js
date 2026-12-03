@@ -530,6 +530,13 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
             : 'Match Tied';
         $('matchOutcomeText').textContent = outcomeText;
         matchOutcome.classList.remove('hidden');
+      } else if (!result.noResult) {
+        const runsRequired = result.target - score;
+        const oversRemaining = stoppageRow?.oversRemaining;
+        if (runsRequired > 0 && oversRemaining && oversRemaining !== '0.0') {
+          $('matchOutcomeText').textContent = `${secondTeam} need ${runsRequired.toLocaleString('en-ZA')} more runs (in ${oversRemaining} overs)`;
+          matchOutcome.classList.remove('hidden');
+        }
       }
     }
   }
