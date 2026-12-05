@@ -95,11 +95,10 @@ export function describeReportOutcome({
   }
 
   if (finalRuns >= result.target) {
-    if (wicketsLost != null && wicketsLost < 10) {
-      const wicketsRemaining = 10 - wicketsLost;
-      return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${chasingTeam} won by ${wicketsRemaining} wicket${wicketsRemaining === 1 ? '' : 's'}.`;
-    }
-    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${chasingTeam} won.`;
+    // DLS winning margins are expressed against par, not as wickets remaining.
+    // The revised target is one run above par, so this is the margin in runs.
+    const runsMargin = finalRuns - result.target + 1;
+    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${chasingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
   }
 
   if (finalRuns === result.target - 1) {
