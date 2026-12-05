@@ -514,12 +514,16 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
       const par = Number(parScoreAtStoppage);
       const inningsComplete = stoppageRow?.oversRemaining === '0.0';
 
-      // If the chasing side has already passed the revised target before the
-      // innings allocation expires, the match is won immediately by wickets.
-      // When no balls remain, retain the end-of-innings DLS runs-margin result.
+      // DLS results are expressed as a runs margin, including when the
+      // revised target is reached before the allocated innings is complete.
+      // Use the par score for the actual stoppage ball and wickets, not the
+      // ordinary wickets-remaining result used in conventional scorecards.
       if (!inningsComplete && score >= result.target) {
-        const wicketsRemaining = Math.max(0, 10 - wickets);
-        const outcomeText = `${secondTeam} win by ${wicketsRemaining} wicket${wicketsRemaining === 1 ? '' : 's'}`;
+        const outcomeText = score > par
+          ? `${secondTeam} win by ${score - par} runs`
+          : score < par
+            ? `${firstTeam} win by ${par - score} runs`
+            : 'Match Tied';
         $('matchOutcomeText').textContent = outcomeText;
         matchOutcome.classList.remove('hidden');
       } else if (inningsComplete) {
