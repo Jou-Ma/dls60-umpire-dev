@@ -1,8 +1,8 @@
 {
   "id": "/dls60-umpire-dev/",
-  "name": "DLS 6.0 Umpire Calculator — Development",
-  "short_name": "DLS 6.0 DEV",
-  "description": "Development deployment of the DLS 6.0 umpire calculator.",
+  "name": "Electronic Umpire Toolkit — Development",
+  "short_name": "Umpire Toolkit",
+  "description": "Development deployment of the Electronic Umpire Toolkit.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
