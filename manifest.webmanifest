@@ -1,8 +1,8 @@
 {
   "id": "/dls60-umpire-dev/",
-  "name": "Electronic Umpire Toolkit — Development",
-  "short_name": "Umpire Toolkit",
-  "description": "Development deployment of the Electronic Umpire Toolkit.",
+  "name": "Electronic Cricket Toolkit — Development",
+  "short_name": "Cricket Toolkit",
+  "description": "Development deployment of the Electronic Cricket Toolkit.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
