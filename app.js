@@ -674,7 +674,7 @@ function safeFilename(value) {
 }
 function scenarioDocument() {
   if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
-  return { app: 'DLS 6.0 Umpire Calculator', appVersion: `${RELEASE.version} · ${RELEASE.build}`, exportedAt: new Date().toISOString(), input: currentInput, resultSummary: { target: currentResult.target, lambda: currentResult.lambda, adjustmentFactor: currentResult.adjustmentFactor, noResult: currentResult.noResult } };
+  return { app: 'Electronic Umpire Toolkit', appVersion: `${RELEASE.version} · ${RELEASE.build}`, exportedAt: new Date().toISOString(), input: currentInput, resultSummary: { target: currentResult.target, lambda: currentResult.lambda, adjustmentFactor: currentResult.adjustmentFactor, noResult: currentResult.noResult } };
 }
 function getReportReadiness() {
   return evaluateReportReadiness({
@@ -833,7 +833,7 @@ function createReportHtml() {
     </section>
     <div class="result"><span class="result-label">Result</span>${escapeHtml(resultText)}</div>
     <footer class="foot">
-      Generated locally by the private DLS 6.0 Umpire Calculator. This is a user-generated calculation summary, not an ICC-issued or certified match report. Verify official match decisions against the authorised DLS application and applicable playing conditions.
+      Generated locally by the Electronic Umpire Toolkit. This is a user-generated calculation summary, not an ICC-issued or certified match report. Verify official match decisions against the authorised DLS application and applicable playing conditions.
       ${capturedBy ? `<div class="captured">Report prepared by: ${escapeHtml(capturedBy)}</div>` : ''}
     </footer>
   </main></body></html>`;
