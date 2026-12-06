@@ -479,3 +479,6 @@
   #matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
   #matchForm.dev-form-compact>section:nth-of-type(3)>.second-innings-bottom-controls>.target-summary-card{grid-column:auto;max-width:208px}
 }
+
+/* Keep the longer product name comfortable in the compact mobile header. */
+@media(max-width:560px){.brand-title{font-size:14px;letter-spacing:0}.brand-subtitle{font-size:9px}}
