@@ -495,6 +495,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   currentInput = input;
   currentResult = result;
   $('exportScenario').disabled = false;
+  if (!$('exportFilename').value.trim()) $('exportFilename').value = safeFilename(input.matchName || 'dls-match');
   $('results').classList.remove('hidden');
   $('resultTitle').textContent = input.matchName || (result.noResult ? 'No result' : 'Revised target');
   $('resultSub').textContent = `${input.matchTypeLabel} · First innings: ${input.firstOvers} overs / ${input.firstRuns} runs · chasing allocation: ${formatOvers(input.secondOvers)} overs`;
@@ -630,6 +631,7 @@ $('resetButton').addEventListener('click', () => {
   suspendAutoCalculation = true;
   validationStarted = false;
   $('matchName').value = '';
+  $('exportFilename').value = '';
   $('reportCapturerFullName').value = '';
   $('matchType').value = '';
   previousMatchType = '';
@@ -859,16 +861,15 @@ $('createMatchReport').addEventListener('click', () => {
 
 $('exportScenario').addEventListener('click', () => {
   try {
-    const suggestedName = `${safeFilename(currentInput?.matchName)}.json`;
-    const enteredName = window.prompt('Save match data as:', suggestedName);
-    if (enteredName === null) return;
-    const baseName = enteredName.trim().replace(/\.json$/i, '');
-    if (!baseName) {
-      $('saveMessage').textContent = 'Enter a filename to export the match data.';
+    const enteredName = $('exportFilename').value.trim().replace(/\.json$/i, '');
+    if (!enteredName) {
+      $('saveMessage').textContent = 'Enter a filename before exporting.';
+      $('exportFilename').focus();
       return;
     }
-    downloadBlob(`${safeFilename(baseName)}.json`, JSON.stringify(scenarioDocument(), null, 2), 'application/json');
-    $('saveMessage').textContent = 'Match data exported.';
+    // Trigger the download directly from the button's user gesture. No modal prompt.
+    downloadBlob(`${safeFilename(enteredName)}.json`, JSON.stringify(scenarioDocument(), null, 2), 'application/json');
+    $('saveMessage').textContent = 'Download requested. Check your browser downloads.';
   } catch (error) { $('saveMessage').textContent = error.message; }
 });
 $('exportCsv').addEventListener('click', () => {
