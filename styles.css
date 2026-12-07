@@ -485,3 +485,6 @@
 
 /* File-based match workflow (Dev prototype). */
 .match-file-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}.match-file-toolbar .save-message{min-height:0;margin:0}
+
+/* Ensure legacy controls stay hidden despite component display rules. */
+.button[hidden], .saved-panel[hidden]{display:none!important}
