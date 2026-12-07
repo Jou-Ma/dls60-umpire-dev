@@ -494,6 +494,7 @@ function prettyOvers(decimal) {
 function displayResult(input, result, { scroll = true, resetReport = false } = {}) {
   currentInput = input;
   currentResult = result;
+  $('exportScenario').disabled = false;
   $('results').classList.remove('hidden');
   $('resultTitle').textContent = input.matchName || (result.noResult ? 'No result' : 'Revised target');
   $('resultSub').textContent = `${input.matchTypeLabel} · First innings: ${input.firstOvers} overs / ${input.firstRuns} runs · chasing allocation: ${formatOvers(input.secondOvers)} overs`;
@@ -619,6 +620,7 @@ $('matchForm').addEventListener('submit', event => event.preventDefault());
 function clearOutput() {
   currentInput = null;
   currentResult = null;
+  $('exportScenario').disabled = true;
   $('calculatedSecondOvers').textContent = '—';
   $('results').classList.add('hidden');
   $('saveMessage').textContent = '';
