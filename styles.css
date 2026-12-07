@@ -488,3 +488,6 @@
 
 /* Ensure legacy controls stay hidden despite component display rules. */
 .button[hidden], .saved-panel[hidden]{display:none!important}
+
+.match-file-toolbar .export-filename{width:min(260px,100%);min-height:40px;padding:8px 10px;border:1px solid #cfd8e4;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;}
+.match-file-toolbar .export-filename:focus{outline:3px solid #78a5f5;outline-offset:2px;}
