@@ -37,6 +37,7 @@
 
     <div class="match-file-toolbar">
       <label class="button button-secondary file-button"><span aria-hidden="true">↥</span> Load Match from File<input id="importScenario" type="file" accept="application/json,.json" hidden></label>
+      <button id="exportScenario" class="button button-secondary" type="button" disabled>Export Match Data (JSON)</button>
       <span id="saveMessage" class="save-message" role="status" aria-live="polite"></span>
     </div>
 
@@ -164,7 +165,6 @@
 
       <div class="output-actions">
         <button id="saveScenario" class="button button-primary" type="button" hidden>Save match on this device</button>
-        <button id="exportScenario" class="button button-secondary" type="button">Export Match Data (JSON)</button>
          
       </div>
      </section>
