@@ -482,3 +482,6 @@
 
 /* Keep the longer product name comfortable in the compact mobile header. */
 @media(max-width:560px){.brand-title{font-size:14px;letter-spacing:0}.brand-subtitle{font-size:9px}}
+
+/* File-based match workflow (Dev prototype). */
+.match-file-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}.match-file-toolbar .save-message{min-height:0;margin:0}
