@@ -31,7 +31,7 @@ function setConnectionStatus() {
   el.classList.toggle('offline', !online);
   el.lastElementChild.textContent = online ? 'Online · offline-ready' : 'Offline · calculating locally';
 }
-window.addEventListener('online', () => { setConnectionStatus(); uploadPendingMatches({ automatic: true }); });
+window.addEventListener('online', setConnectionStatus);
 window.addEventListener('offline', setConnectionStatus);
 setConnectionStatus();
 
@@ -1066,7 +1066,7 @@ $('saveScenario').addEventListener('click', () => {
     renderSaved();
     $('saveMessage').textContent = 'Match saved on this device and added to the upload queue.';
     updateUploadSummary();
-    if (navigator.onLine && getUploadConfig().endpoint) uploadPendingMatches({ automatic: true });
+    // Legacy automatic archive upload intentionally disabled for the file-based workflow.
   } catch (error) { $('saveMessage').textContent = error.message; }
 });
 $('clearSaved').addEventListener('click', () => {
@@ -1090,7 +1090,7 @@ updateEmptyMessages();
 if ($('reportDate')) $('reportDate').value = new Date().toLocaleDateString('en-CA');
 clearControlErrors();
 updateReportAvailability();
-if (navigator.onLine) setTimeout(() => uploadPendingMatches({ automatic: true }), 900);
+// Legacy automatic archive upload intentionally disabled for the file-based workflow.
 
 
 
