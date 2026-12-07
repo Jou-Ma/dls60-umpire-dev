@@ -858,8 +858,18 @@ $('createMatchReport').addEventListener('click', () => {
 });
 
 $('exportScenario').addEventListener('click', () => {
-  try { downloadBlob(`${safeFilename(currentInput?.matchName)}.json`, JSON.stringify(scenarioDocument(), null, 2), 'application/json'); }
-  catch (error) { $('saveMessage').textContent = error.message; }
+  try {
+    const suggestedName = `${safeFilename(currentInput?.matchName)}.json`;
+    const enteredName = window.prompt('Save match data as:', suggestedName);
+    if (enteredName === null) return;
+    const baseName = enteredName.trim().replace(/\.json$/i, '');
+    if (!baseName) {
+      $('saveMessage').textContent = 'Enter a filename to export the match data.';
+      return;
+    }
+    downloadBlob(`${safeFilename(baseName)}.json`, JSON.stringify(scenarioDocument(), null, 2), 'application/json');
+    $('saveMessage').textContent = 'Match data exported.';
+  } catch (error) { $('saveMessage').textContent = error.message; }
 });
 $('exportCsv').addEventListener('click', () => {
   if (!currentResult) return;
