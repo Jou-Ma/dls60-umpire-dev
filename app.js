@@ -653,7 +653,7 @@ $('resetButton').addEventListener('click', () => {
   updateEmptyMessages();
   clearOutput();
   clearControlErrors();
-if (navigator.onLine) setTimeout(() => uploadPendingMatches({ automatic: true }), 900);
+// Legacy local-match archive is intentionally dormant while file-based match exchange is evaluated.
   syncSecondOversFromFirst();
   suspendAutoCalculation = false;
   $('matchType').focus();
