@@ -935,6 +935,7 @@ function createReportPdfBlob() {
   };
   const eventTable = (label, events) => {
     if (!events.length) return;
+    ensure(84);
     section(label);
     const cols = [L+10, L+75, L+175, L+270, L+380];
     const drawTableHeader = () => {
@@ -946,7 +947,6 @@ function createReportPdfBlob() {
       text('Overs lost', cols[4], y+6, 8, 'F2', white);
       y += 22;
     };
-    ensure(47);
     drawTableHeader();
     events.forEach((event, index) => {
       const pageBeforeRow = pageNo;
