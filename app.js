@@ -516,7 +516,6 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   $('resultTitle').textContent = input.matchName || (result.noResult ? 'No result' : 'Revised target');
   $('resultSub').textContent = `${input.matchTypeLabel} · First innings: ${input.firstOvers} overs / ${input.firstRuns} runs · chasing allocation: ${formatOvers(input.secondOvers)} overs`;
   const matchOutcome = $('matchOutcome');
-  $('summaryTargetNumber').textContent = result.target.toLocaleString('en-ZA');
   $('matchOutcomeText').textContent = '';
   matchOutcome.classList.add('hidden');
   const liveOutcome = describeInterruptionOutcome({
@@ -525,6 +524,13 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     chasingTeam: $('reportSecondTeam')?.value.trim() || 'Team 2',
     defendingTeam: $('reportFirstTeam')?.value.trim() || 'Team 1'
   });
+  const latestSecondEvent = input.secondEvents?.[input.secondEvents.length - 1];
+  const latestWickets = Number(latestSecondEvent?.wickets);
+  const stoppagePar = latestWickets >= 10
+    ? result.target - 1
+    : result.ballRows?.[0]?.par?.[latestWickets];
+  const hasStoppagePar = !!liveOutcome && Number.isFinite(Number(stoppagePar));
+  $('summaryTargetNumber').textContent = (hasStoppagePar ? Number(stoppagePar) : result.target).toLocaleString('en-ZA');
   if (liveOutcome) {
     $('matchOutcomeText').textContent = liveOutcome;
     matchOutcome.classList.remove('hidden');
@@ -538,7 +544,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     : liveOutcome
       ? (isMatchResult ? 'MATCH RESULT' : 'CURRENT DLS POSITION')
       : 'SECOND INNINGS TARGET';
-  targetCaption.textContent = liveOutcome ? 'DLS target' : 'Runs to win';
+  targetCaption.textContent = hasStoppagePar ? 'Par score' : 'Runs to win';
   const outcome = $('minimumOversOutcome');
   outcome.classList.toggle('hidden', !result.noResult);
   if (result.noResult) {
