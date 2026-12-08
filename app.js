@@ -663,7 +663,7 @@ $('resetButton').addEventListener('click', () => {
   $('matchType').focus();
 });
 function downloadBlob(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -847,8 +847,8 @@ function createReportHtml() {
 function createReportPdfBlob() {
   if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
   const ready=getReportReadiness(); if(!ready.eligible) throw new Error(ready.message);
-  const safe=s=>String(s??'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[^\\x20-\\x7E]/g,'');
-  const esc=s=>safe(s).replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
+  const safe=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[^\x20-\x7E]/g,'');
+  const esc=s=>safe(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
   const team1=$('reportFirstTeam').value.trim()||'Team batting first',team2=$('reportSecondTeam').value.trim()||'Team batting second';
   const date=$('reportDate').value,when=date?new Date(date+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}):new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'});
   const finalOvers=ready.finalOvers==null?'':formatOvers(ready.finalOvers),firstOvers=prettyOvers(currentResult.firstRemainingOvers),chaseOvers=formatOvers(currentResult.finalSecondOvers);
