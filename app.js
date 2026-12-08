@@ -511,6 +511,9 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   });
   if (liveOutcome) {
     $('matchOutcomeText').textContent = liveOutcome;
+    const isMatchResult = !liveOutcome.includes(' need ');
+    matchOutcome.querySelector('.target-label').textContent = isMatchResult ? 'MATCH RESULT' : 'CURRENT DLS POSITION';
+    matchOutcome.querySelector('.target-caption').textContent = isMatchResult ? 'DLS target' : 'Runs to win';
     matchOutcome.classList.remove('hidden');
   }
   const targetLabel = document.querySelector('.target-label');
