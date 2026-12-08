@@ -876,7 +876,7 @@ function createReportPdfBlob() {
   lines.push(['',9],['Generated locally by the Electronic Cricket Toolkit. This is a user-generated calculation summary, not an ICC-issued or certified match report. Verify official match decisions against the authorised DLS application and applicable playing conditions.',7]);
   const capturer=$('reportCapturerFullName').value.trim();if(capturer)lines.push(['Report prepared by: '+capturer,8]);
   const W=595.28,H=841.89,M=46, pages=[];let cmds=[],y=H-55;
-  const wrap=(s,max)=>{let out=[],line='';for(const word of safe(s).split(/\\s+/)){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word;}else line=next;}if(line)out.push(line);return out.length?out:[''];};
+  const wrap=(s,max)=>{let out=[],line='';for(const word of safe(s).split(/\s+/)){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word;}else line=next;}if(line)out.push(line);return out.length?out:[''];};
   for(const [value,size] of lines){for(const chunk of wrap(value,size===7?115:90)){if(y<55){pages.push(cmds);cmds=[];y=H-55;}cmds.push('BT /F1 '+size+' Tf 0.10 0.17 0.27 rg 1 0 0 1 '+M+' '+y.toFixed(2)+' Tm ('+esc(chunk)+') Tj ET');y-=size+6;}}
   if(cmds.length)pages.push(cmds);
   const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';let refs=[];
