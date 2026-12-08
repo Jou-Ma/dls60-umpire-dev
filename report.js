@@ -82,7 +82,7 @@ export function evaluateReportReadiness({
 
 /** Derive the live match outcome from the same DLS par-at-stoppage row used by the app. */
 export function describeInterruptionOutcome({ result, secondEvents = [], chasingTeam = 'Team B', defendingTeam = 'Team A' }) {
-  if (!result || !Array.isArray(secondEvents) || !secondEvents.length) return '';
+  if (!result || result.noResult || !Array.isArray(secondEvents) || !secondEvents.length) return '';
   const lastEvent = secondEvents[secondEvents.length - 1];
   const score = Number(lastEvent.scoreAtEvent);
   const wickets = Number(lastEvent.wickets);
