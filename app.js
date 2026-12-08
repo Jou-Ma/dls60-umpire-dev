@@ -511,13 +511,16 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   });
   if (liveOutcome) {
     $('matchOutcomeText').textContent = liveOutcome;
-    const isMatchResult = !liveOutcome.includes(' need ');
-    matchOutcome.querySelector('.target-label').textContent = isMatchResult ? 'MATCH RESULT' : 'CURRENT DLS POSITION';
-    matchOutcome.querySelector('.target-caption').textContent = isMatchResult ? 'DLS target' : 'Runs to win';
     matchOutcome.classList.remove('hidden');
   }
-  const targetLabel = document.querySelector('.target-label');
-  targetLabel.textContent = result.noResult ? 'PROVISIONAL DLS TARGET · NO RESULT' : 'SECOND INNINGS TARGET';
+  const targetLabel = matchOutcome.querySelector('.target-label');
+  const targetCaption = matchOutcome.querySelector('.target-caption');
+  targetLabel.textContent = result.noResult
+    ? 'PROVISIONAL DLS TARGET · NO RESULT'
+    : liveOutcome
+      ? (liveOutcome.includes(' need ') ? 'CURRENT DLS POSITION' : 'MATCH RESULT')
+      : 'SECOND INNINGS TARGET';
+  targetCaption.textContent = liveOutcome && !liveOutcome.includes(' need ') ? 'DLS target' : 'Runs to win';
   const outcome = $('minimumOversOutcome');
   outcome.classList.toggle('hidden', !result.noResult);
   if (result.noResult) {
