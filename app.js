@@ -868,8 +868,11 @@ function createReportPdfBlob() {
     [describeReportOutcome({result:currentResult,finalRuns:ready.finalRuns,wicketsLost:ready.wicketsLost,chasingTeam:team2,defendingTeam:team1}),11]
   ];
   const addEvents=(label,events)=>{if(!events.length)return;lines.push([label,11],['No.  Overs  Score  Wickets  Overs lost',8]);events.forEach((e,i)=>lines.push([(i+1)+'     '+ballsToOvers(oversToBalls(e.oversBowled))+'      '+(e.scoreAtEvent??'-')+'      '+e.wickets+'        '+ballsToOvers(oversToBalls(e.oversLost)),8]));};
+  const resultStart=lines.findIndex(row=>row[0]==='REVISED DLS TARGET');
+  const resultLines=lines.splice(resultStart);
   addEvents('First-innings interruption record',currentInput.firstEvents||[]);
   addEvents('Second-innings interruption record',currentInput.secondEvents||[]);
+  lines.push(...resultLines);
   lines.push(['',9],['Generated locally by the Electronic Cricket Toolkit. This is a user-generated calculation summary, not an ICC-issued or certified match report. Verify official match decisions against the authorised DLS application and applicable playing conditions.',7]);
   const capturer=$('reportCapturerFullName').value.trim();if(capturer)lines.push(['Report prepared by: '+capturer,8]);
   const W=595.28,H=841.89,M=46, pages=[];let cmds=[],y=H-55;
