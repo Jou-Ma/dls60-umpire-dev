@@ -846,45 +846,185 @@ function createReportHtml() {
 }
 function createReportPdfBlob() {
   if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
-  const ready=getReportReadiness(); if(!ready.eligible) throw new Error(ready.message);
-  const safe=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[^\x20-\x7E]/g,'');
-  const esc=s=>safe(s).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
-  const team1=$('reportFirstTeam').value.trim()||'Team batting first',team2=$('reportSecondTeam').value.trim()||'Team batting second';
-  const date=$('reportDate').value,when=date?new Date(date+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}):new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'});
-  const finalOvers=ready.finalOvers==null?'':formatOvers(ready.finalOvers),firstOvers=prettyOvers(currentResult.firstRemainingOvers),chaseOvers=formatOvers(currentResult.finalSecondOvers);
-  const lines=[
-    ['ELECTRONIC CRICKET TOOLKIT',8],['DLS 6.0 - MATCH REPORT',18],
-    [currentInput.matchName||team1+' vs '+team2,13],
-    [($('reportCompetition').value.trim()||'-')+' | '+($('reportVenue').value.trim()||'-')+' | '+when,9],
-    ['Format: '+currentInput.matchTypeLabel+'; minimum '+currentInput.minOversPerSide+' overs per side',9],
-    ['FIRST INNINGS - '+team1,12],[team1+': '+currentInput.firstRuns+' runs from '+firstOvers+' overs.',10],
-    ['1st Innings Available Overs: '+firstOvers,9],
-    ['SECOND INNINGS - '+team2,12],
-    [team2+': '+ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost)+' from '+(finalOvers||chaseOvers)+' overs.',10],
-    ['2nd Innings Available Overs: '+chaseOvers,9],
-    ['Penalty runs to '+team1+' while '+team2+' batted: '+Number(currentInput.penaltyRuns||0),9],
-    ['REVISED DLS TARGET',12],[currentResult.target+' RUNS',18],
-    ['Penalty runs, if any, are included in the target.',9],['RESULT',12],
-    [describeReportOutcome({result:currentResult,finalRuns:ready.finalRuns,wicketsLost:ready.wicketsLost,chasingTeam:team2,defendingTeam:team1}),11]
-  ];
-  const addEvents=(label,events)=>{if(!events.length)return;lines.push([label,11],['No.  Overs  Score  Wickets  Overs lost',8]);events.forEach((e,i)=>lines.push([(i+1)+'     '+ballsToOvers(oversToBalls(e.oversBowled))+'      '+(e.scoreAtEvent??'-')+'      '+e.wickets+'        '+ballsToOvers(oversToBalls(e.oversLost)),8]));};
-  const resultStart=lines.findIndex(row=>row[0]==='REVISED DLS TARGET');
-  const resultLines=lines.splice(resultStart);
-  addEvents('First-innings interruption record',currentInput.firstEvents||[]);
-  addEvents('Second-innings interruption record',currentInput.secondEvents||[]);
-  lines.push(...resultLines);
-  lines.push(['',9],['Generated locally by the Electronic Cricket Toolkit. This is a user-generated calculation summary, not an ICC-issued or certified match report. Verify official match decisions against the authorised DLS application and applicable playing conditions.',7]);
-  const capturer=$('reportCapturerFullName').value.trim();if(capturer)lines.push(['Report prepared by: '+capturer,8]);
-  const W=595.28,H=841.89,M=46, pages=[];let cmds=[],y=H-55;
-  const wrap=(s,max)=>{let out=[],line='';for(const word of safe(s).split(/\s+/)){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word;}else line=next;}if(line)out.push(line);return out.length?out:[''];};
-  for(const [value,size] of lines){for(const chunk of wrap(value,size===7?115:90)){if(y<55){pages.push(cmds);cmds=[];y=H-55;}cmds.push('BT /F1 '+size+' Tf 0.10 0.17 0.27 rg 1 0 0 1 '+M+' '+y.toFixed(2)+' Tm ('+esc(chunk)+') Tj ET');y-=size+6;}}
-  if(cmds.length)pages.push(cmds);
-  const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';let refs=[];
-  pages.forEach((p,i)=>{const pi=4+i*2,ci=pi+1,stream=p.join('\n');refs.push(pi+' 0 R');objs[pi]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+ci+' 0 R >>';objs[ci]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';});
-  objs[2]='<< /Type /Pages /Kids ['+refs.join(' ')+'] /Count '+pages.length+' >>';
-  let pdf='%PDF-1.4\n';const offsets=[0];for(let i=1;i<objs.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n';}
-  const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
-  return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
+  const ready = getReportReadiness();
+  if (!ready.eligible) throw new Error(ready.message);
+
+  const safe = value => String(value ?? '').normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[–—]/g, '-')
+    .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[^\x20-\x7E]/g, '');
+  const esc = value => safe(value).replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  const team1 = $('reportFirstTeam').value.trim() || 'Team batting first';
+  const team2 = $('reportSecondTeam').value.trim() || 'Team batting second';
+  const competition = $('reportCompetition').value.trim();
+  const venue = $('reportVenue').value.trim();
+  const dateValue = $('reportDate').value;
+  const matchDate = dateValue
+    ? new Date(dateValue + 'T12:00:00').toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
+    : new Date().toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' });
+  const title = currentInput.matchName || (team1 + ' vs ' + team2);
+  const firstOvers = prettyOvers(currentResult.firstRemainingOvers);
+  const secondOvers = formatOvers(currentResult.finalSecondOvers);
+  const finalOvers = ready.finalOvers == null ? secondOvers : formatOvers(ready.finalOvers);
+  const penaltyRuns = Number(currentInput.penaltyRuns || 0);
+  const resultText = describeReportOutcome({
+    result: currentResult, finalRuns: ready.finalRuns, wicketsLost: ready.wicketsLost,
+    chasingTeam: team2, defendingTeam: team1
+  });
+  const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
+  const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
+
+  const W = 595.28, H = 841.89, L = 48, R = 547, CONTENT_BOTTOM = 105;
+  const pages = [];
+  let commands = [], y = 0, pageNo = 1;
+  const navy = '0.10 0.20 0.32', ink = '0.13 0.17 0.22';
+  const muted = '0.38 0.43 0.49', pale = '0.94 0.96 0.98';
+  const accent = '0.90 0.43 0.12', white = '1 1 1';
+  const text = (value, x, top, size=10, font='F1', color=ink) => {
+    commands.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+(H-top-size).toFixed(2)+' Tm ('+esc(value)+') Tj ET');
+  };
+  const rect = (x, top, width, height, color) => {
+    commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
+  };
+  const rule = (x1, top, x2, color='0.82 0.85 0.88', thickness=0.7) => {
+    commands.push(color+' RG '+thickness+' w '+x1+' '+(H-top).toFixed(2)+' m '+x2+' '+(H-top).toFixed(2)+' l S');
+  };
+  const wrap = (value, maxChars) => {
+    const words = safe(value).split(/\s+/);
+    const out = []; let line = '';
+    for (const word of words) {
+      const next = line ? line+' '+word : word;
+      if (next.length > maxChars && line) { out.push(line); line = word; }
+      else line = next;
+    }
+    if (line) out.push(line);
+    return out.length ? out : [''];
+  };
+  const footer = () => {
+    rule(L, 773, R, '0.76 0.80 0.84', 0.8);
+    text('ELECTRONIC CRICKET TOOLKIT  |  DLS 6.0 MATCH REPORT', L, 783, 7.5, 'F2', muted);
+    text('Generated locally. User-generated calculation summary; not an ICC-issued or certified report.', L, 797, 7.2, 'F1', muted);
+    text('Verify official decisions against the authorised DLS application and applicable playing conditions.', L, 808, 7.2, 'F1', muted);
+    text('Page '+pageNo, 510, 783, 7.5, 'F1', muted);
+  };
+  const finishPage = () => { footer(); pages.push(commands.join('\n')); pageNo++; commands = []; };
+  const newPage = () => { if (commands.length) finishPage(); y = 52; };
+  const ensure = height => { if (y + height > CONTENT_BOTTOM) newPage(); };
+  const section = label => {
+    ensure(34); y += 8; rect(L, y, 4, 18, accent);
+    text(label.toUpperCase(), L+13, y+2, 10, 'F2', navy);
+    y += 29;
+  };
+  const paragraph = (value, opts={}) => {
+    const size = opts.size || 10, leading = opts.leading || 15;
+    const lines = wrap(value, opts.maxChars || 88);
+    ensure(lines.length * leading + (opts.gap || 0));
+    for (const line of lines) { text(line, L+(opts.indent||0), y, size, opts.font||'F1', opts.color||ink); y += leading; }
+    y += opts.gap || 0;
+  };
+  const scoreCard = (label, score, detail, extra) => {
+    ensure(94);
+    rect(L, y, R-L, 75, pale);
+    rect(L, y, 4, 75, navy);
+    text(label.toUpperCase(), L+16, y+10, 8, 'F2', muted);
+    text(score, L+16, y+25, 17, 'F2', navy);
+    text(detail, L+16, y+51, 9, 'F1', ink);
+    if (extra) text(extra, 360, y+51, 8.5, 'F1', muted);
+    y += 88;
+  };
+  const eventTable = (label, events) => {
+    if (!events.length) return;
+    ensure(66 + events.length*25);
+    section(label);
+    const cols = [L+10, L+75, L+175, L+270, L+380];
+    rect(L, y, R-L, 22, navy);
+    text('No.', cols[0], y+6, 8, 'F2', white);
+    text('Overs', cols[1], y+6, 8, 'F2', white);
+    text('Score', cols[2], y+6, 8, 'F2', white);
+    text('Wickets', cols[3], y+6, 8, 'F2', white);
+    text('Overs lost', cols[4], y+6, 8, 'F2', white);
+    y += 22;
+    events.forEach((event, index) => {
+      ensure(25);
+      if (index % 2 === 0) rect(L, y, R-L, 25, '0.96 0.97 0.98');
+      const values = [
+        String(index+1),
+        String(ballsToOvers(oversToBalls(event.oversBowled))),
+        String(event.scoreAtEvent == null ? '-' : event.scoreAtEvent),
+        String(event.wickets),
+        String(ballsToOvers(oversToBalls(event.oversLost)))
+      ];
+      values.forEach((value, i) => text(value, cols[i], y+7, 9, 'F1', ink));
+      rule(L, y+25, R, '0.87 0.89 0.91', 0.4);
+      y += 25;
+    });
+    y += 10;
+  };
+
+  // Header and match identification
+  rect(0, 0, W, 9, navy);
+  text('ELECTRONIC CRICKET TOOLKIT', L, 31, 8, 'F2', muted);
+  text('DLS 6.0 - MATCH REPORT', L, 46, 22, 'F2', navy);
+  const titleLines = wrap(title, 70);
+  let titleY = 80;
+  titleLines.forEach(line => { text(line, L, titleY, 13, 'F1', ink); titleY += 18; });
+  y = titleY + 8;
+  const meta = [competition, venue, matchDate].filter(Boolean).join('  |  ');
+  paragraph(meta, { size:9, color:muted, leading:13, gap:5 });
+  paragraph('Format: '+currentInput.matchTypeLabel+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:9});
+
+  section('First innings - '+team1);
+  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs available: '+firstOvers, '');
+  paragraph('First-innings available overs: '+firstOvers, {size:9,color:muted,gap:5});
+
+  section('Second innings - '+team2);
+  scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available: '+secondOvers);
+  paragraph('Penalty runs awarded to '+team1+' while '+team2+' batted: '+penaltyRuns, {size:9,color:muted,gap:4});
+
+  eventTable('First-innings interruption record', firstEvents);
+  eventTable('Second-innings interruption record', secondEvents);
+
+  ensure(120);
+  section('Revised DLS target');
+  rect(L, y, R-L, 76, '0.92 0.95 0.98');
+  text('TARGET', L+16, y+12, 8, 'F2', muted);
+  text(String(currentResult.target)+' RUNS', L+16, y+27, 23, 'F2', navy);
+  text('Penalty runs, if any, are included in the target.', L+205, y+38, 8.5, 'F1', muted);
+  y += 91;
+
+  ensure(74);
+  section('Result');
+  const resultLines = wrap(resultText, 76);
+  const resultHeight = Math.max(48, resultLines.length*17+20);
+  rect(L, y, R-L, resultHeight, '0.96 0.97 0.98');
+  resultLines.forEach((line, index) => text(line, L+15, y+13+index*17, 11, index===0?'F2':'F1', ink));
+  y += resultHeight + 12;
+
+  const preparedBy = $('reportCapturerFullName').value.trim();
+  if (preparedBy) paragraph('Report prepared by: '+preparedBy, {size:8.5,color:muted,gap:3});
+
+  finishPage();
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  const pageRefs = [];
+  pages.forEach((stream, index) => {
+    const pageId = 5 + index*2, contentId = pageId+1;
+    pageRefs.push(pageId+' 0 R');
+    objs[pageId] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>';
+    objs[contentId] = '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';
+  });
+  objs[2] = '<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+pages.length+' >>';
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (let id=1; id<objs.length; id++) { offsets[id]=pdf.length; pdf += id+' 0 obj\n'+objs[id]+'\nendobj\n'; }
+  const xref = pdf.length;
+  pdf += 'xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for (let id=1; id<objs.length; id++) pdf += String(offsets[id]).padStart(10,'0')+' 00000 n \n';
+  pdf += 'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([new TextEncoder().encode(pdf)], {type:'application/pdf'});
 }
 $('createMatchReport').addEventListener('click',()=>{
   try{const blob=createReportPdfBlob();downloadBlob(safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',blob,'application/pdf');$('reportAvailability').textContent='PDF report generated. Check your downloads.';}
