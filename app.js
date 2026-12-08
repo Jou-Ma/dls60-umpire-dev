@@ -692,9 +692,11 @@ function getReportReadiness() {
 
 function updateReportAvailability() {
   const button = $('createMatchReport');
+  const shareButton = $('shareMatchReport');
   if (!button) return;
   const readiness = getReportReadiness();
   button.disabled = !readiness.eligible;
+  if (shareButton) shareButton.disabled = !readiness.eligible;
   const tag = $('reportGateTag');
   const status = $('reportAvailability');
   if (!currentResult) {
@@ -842,20 +844,53 @@ function createReportHtml() {
     </footer>
   </main></body></html>`;
 }
+function createReportFile() {
+  const html = createReportHtml();
+  const filename = `${safeFilename(currentInput?.matchName)}-dls-match-report.html`;
+  return new File([html], filename, { type: 'text/html' });
+}
+
 $('createMatchReport').addEventListener('click', () => {
   try {
-    const html = createReportHtml();
-    const reportWindow = window.open('', '_blank');
-    if (!reportWindow) {
-      downloadBlob(`${safeFilename(currentInput?.matchName)}-dls-match-report.html`, html, 'text/html;charset=utf-8');
-      $('reportAvailability').textContent = 'Popup blocked: the report HTML has been downloaded instead.';
-      return;
-    }
-    reportWindow.document.open();
-    reportWindow.document.write(html);
-    reportWindow.document.close();
+    const file = createReportFile();
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $('reportAvailability').textContent = 'Report opened in a new tab where supported. If it does not open, check your downloads.';
   } catch (error) {
     $('reportAvailability').textContent = error?.message || 'Could not create the match report.';
+  }
+});
+
+$('shareMatchReport').addEventListener('click', async () => {
+  try {
+    const file = createReportFile();
+    if (typeof navigator.share !== 'function' ||
+        typeof navigator.canShare !== 'function' ||
+        !navigator.canShare({ files: [file] })) {
+      downloadBlob(file.name, await file.text(), 'text/html;charset=utf-8');
+      $('reportAvailability').textContent = 'File sharing is not supported here. The report was downloaded instead.';
+      return;
+    }
+    await navigator.share({
+      files: [file],
+      title: 'DLS match report',
+      text: 'Electronic Cricket Toolkit — DLS match report'
+    });
+    $('reportAvailability').textContent = 'Report shared.';
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      $('reportAvailability').textContent = 'Sharing cancelled.';
+      return;
+    }
+    $('reportAvailability').textContent = error?.message || 'Could not share the match report.';
   }
 });
 
