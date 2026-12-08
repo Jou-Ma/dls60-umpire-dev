@@ -87,10 +87,10 @@ export function describeInterruptionOutcome({ result, secondEvents = [], chasing
   const score = Number(lastEvent.scoreAtEvent);
   const wickets = Number(lastEvent.wickets);
   const stoppageRow = result.ballRows?.[0];
-  const parValue = stoppageRow?.par?.[wickets];
+  const parValue = wickets >= 10 ? result.target - 1 : stoppageRow?.par?.[wickets];
   if (!Number.isInteger(score) || !Number.isFinite(Number(parValue))) return '';
   const par = Number(parValue);
-  const inningsComplete = stoppageRow?.oversRemaining === '0.0';
+  const inningsComplete = wickets >= 10 || stoppageRow?.oversRemaining === '0.0';
   const oversRemaining = stoppageRow?.oversRemaining;
 
   if (!inningsComplete && oversRemaining && oversRemaining !== '0.0') {
