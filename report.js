@@ -91,14 +91,12 @@ export function describeInterruptionOutcome({ result, secondEvents = [], chasing
   if (!Number.isInteger(score) || !Number.isFinite(Number(parValue))) return '';
   const par = Number(parValue);
   const inningsComplete = stoppageRow?.oversRemaining === '0.0';
+  const oversRemaining = stoppageRow?.oversRemaining;
 
-  if (!inningsComplete && score < result.target && !result.noResult) {
-    const runsRequired = result.target - score;
-    const oversRemaining = stoppageRow?.oversRemaining;
-    if (runsRequired > 0 && oversRemaining && oversRemaining !== '0.0') {
-      return `${chasingTeam} need ${runsRequired.toLocaleString('en-ZA')} more runs (in ${oversRemaining} overs)`;
-    }
-    return '';
+  if (!inningsComplete && oversRemaining && oversRemaining !== '0.0') {
+    if (score > par) return `${chasingTeam} won by ${score - par} runs`;
+    if (score < par) return `${chasingTeam} are behind by ${par - score} runs (Par Score = ${par})`;
+    return `Scores level with par (Par Score = ${par})`;
   }
 
   if (score > par) return `${chasingTeam} won by ${score - par} runs`;
