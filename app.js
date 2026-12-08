@@ -1,5 +1,5 @@
 import { calculateMatch, parseOvers, prepareEvents, ballsToOvers, oversToBalls, deriveSecondOvers } from './engine.js';
-import { evaluateReportReadiness, describeReportOutcome } from './report.js';
+import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome } from './report.js';
 import { createMatchArchiveRecord } from './match-record.js';
 import { RELEASE } from './release.js';
 
@@ -503,48 +503,15 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   $('summaryTargetNumber').textContent = result.target.toLocaleString('en-ZA');
   $('matchOutcomeText').textContent = '';
   matchOutcome.classList.add('hidden');
-  if (input.secondEvents.length) {
-    const lastEvent = input.secondEvents[input.secondEvents.length - 1];
-    const score = Number(lastEvent.scoreAtEvent);
-    const wickets = Number(lastEvent.wickets);
-    const stoppageRow = result.ballRows[0];
-    const parScoreAtStoppage = stoppageRow?.par?.[wickets];
-    const firstTeam = $('reportFirstTeam')?.value.trim() || 'Team 1';
-    const secondTeam = $('reportSecondTeam')?.value.trim() || 'Team 2';
-
-    if (Number.isInteger(score) && Number.isFinite(Number(parScoreAtStoppage))) {
-      const par = Number(parScoreAtStoppage);
-      const inningsComplete = stoppageRow?.oversRemaining === '0.0';
-
-      // DLS results are expressed as a runs margin, including when the
-      // revised target is reached before the allocated innings is complete.
-      // Use the par score for the actual stoppage ball and wickets, not the
-      // ordinary wickets-remaining result used in conventional scorecards.
-      if (!inningsComplete && score >= result.target) {
-        const outcomeText = score > par
-          ? `${secondTeam} win by ${score - par} runs`
-          : score < par
-            ? `${firstTeam} win by ${par - score} runs`
-            : 'Match Tied';
-        $('matchOutcomeText').textContent = outcomeText;
-        matchOutcome.classList.remove('hidden');
-      } else if (inningsComplete) {
-        const outcomeText = score > par
-          ? `${secondTeam} win by ${score - par} runs`
-          : score < par
-            ? `${firstTeam} win by ${par - score} runs`
-            : 'Match Tied';
-        $('matchOutcomeText').textContent = outcomeText;
-        matchOutcome.classList.remove('hidden');
-      } else if (!result.noResult) {
-        const runsRequired = result.target - score;
-        const oversRemaining = stoppageRow?.oversRemaining;
-        if (runsRequired > 0 && oversRemaining && oversRemaining !== '0.0') {
-          $('matchOutcomeText').textContent = `${secondTeam} need ${runsRequired.toLocaleString('en-ZA')} more runs (in ${oversRemaining} overs)`;
-          matchOutcome.classList.remove('hidden');
-        }
-      }
-    }
+  const liveOutcome = describeInterruptionOutcome({
+    result,
+    secondEvents: input.secondEvents,
+    chasingTeam: $('reportSecondTeam')?.value.trim() || 'Team 2',
+    defendingTeam: $('reportFirstTeam')?.value.trim() || 'Team 1'
+  });
+  if (liveOutcome) {
+    $('matchOutcomeText').textContent = liveOutcome;
+    matchOutcome.classList.remove('hidden');
   }
   const targetLabel = document.querySelector('.target-label');
   targetLabel.textContent = result.noResult ? 'PROVISIONAL DLS TARGET · NO RESULT' : 'SECOND INNINGS TARGET';
@@ -751,7 +718,7 @@ function createReportHtml() {
     ? new Date(`${dateValue}T12:00:00`).toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' })
     : new Date().toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' });
   const capturedBy = $('reportCapturerFullName').value.trim();
-  const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1 });
+  const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [] });
   const matchTitle = currentInput.matchName || `${team1} vs ${team2}`;
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
@@ -870,7 +837,7 @@ function createReportPdfBlob() {
   const penaltyRuns = Number(currentInput.penaltyRuns || 0);
   const resultText = describeReportOutcome({
     result: currentResult, finalRuns: ready.finalRuns, wicketsLost: ready.wicketsLost,
-    chasingTeam: team2, defendingTeam: team1
+    chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || []
   });
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
