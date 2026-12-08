@@ -537,7 +537,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     : liveOutcome
       ? (isMatchResult ? 'MATCH RESULT' : 'CURRENT DLS POSITION')
       : 'SECOND INNINGS TARGET';
-  targetCaption.textContent = isMatchResult ? 'DLS target' : 'Par score';
+  targetCaption.textContent = liveOutcome ? 'DLS target' : 'Runs to win';
   const outcome = $('minimumOversOutcome');
   outcome.classList.toggle('hidden', !result.noResult);
   if (result.noResult) {
