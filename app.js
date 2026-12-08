@@ -532,6 +532,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   const targetLabel = matchOutcome.querySelector('.target-label');
   const targetCaption = matchOutcome.querySelector('.target-caption');
   const isMatchResult = !!liveOutcome && (liveOutcome.includes(' won by ') || liveOutcome === 'Match Tied');
+  if (isMatchResult) $('resultTitle').textContent = liveOutcome === 'Match Tied' ? 'Match tied' : 'Match result';
   targetLabel.textContent = result.noResult
     ? 'PROVISIONAL DLS TARGET · NO RESULT'
     : liveOutcome
