@@ -94,7 +94,8 @@ export function describeInterruptionOutcome({ result, secondEvents = [], chasing
   const oversRemaining = stoppageRow?.oversRemaining;
 
   if (!inningsComplete && oversRemaining && oversRemaining !== '0.0') {
-    if (score > par) return `${chasingTeam} won by ${score - par} runs`;
+    if (score >= result.target) return `${chasingTeam} won by ${score - par} runs`;
+    if (score > par) return `${chasingTeam} are ahead by ${score - par} runs (Par Score = ${par})`;
     if (score < par) return `${chasingTeam} are behind by ${par - score} runs (Par Score = ${par})`;
     return `Scores level with par (Par Score = ${par})`;
   }
