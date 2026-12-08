@@ -844,54 +844,54 @@ function createReportHtml() {
     </footer>
   </main></body></html>`;
 }
-function createReportFile() {
-  const html = createReportHtml();
-  const filename = `${safeFilename(currentInput?.matchName)}-dls-match-report.html`;
-  return new File([html], filename, { type: 'text/html' });
+function createReportPdfBlob() {
+  if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
+  const ready=getReportReadiness(); if(!ready.eligible) throw new Error(ready.message);
+  const safe=s=>String(s??'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[^\\x20-\\x7E]/g,'');
+  const esc=s=>safe(s).replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
+  const team1=$('reportFirstTeam').value.trim()||'Team batting first',team2=$('reportSecondTeam').value.trim()||'Team batting second';
+  const date=$('reportDate').value,when=date?new Date(date+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}):new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'});
+  const finalOvers=ready.finalOvers==null?'':formatOvers(ready.finalOvers),firstOvers=prettyOvers(currentResult.firstRemainingOvers),chaseOvers=formatOvers(currentResult.finalSecondOvers);
+  const lines=[
+    ['ELECTRONIC CRICKET TOOLKIT',8],['DLS 6.0 - MATCH REPORT',18],
+    [currentInput.matchName||team1+' vs '+team2,13],
+    [($('reportCompetition').value.trim()||'-')+' | '+($('reportVenue').value.trim()||'-')+' | '+when,9],
+    ['Format: '+currentInput.matchTypeLabel+'; minimum '+currentInput.minOversPerSide+' overs per side',9],
+    ['FIRST INNINGS - '+team1,12],[team1+': '+currentInput.firstRuns+' runs from '+firstOvers+' overs.',10],
+    ['1st Innings Available Overs: '+firstOvers,9],
+    ['SECOND INNINGS - '+team2,12],
+    [team2+': '+ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost)+' from '+(finalOvers||chaseOvers)+' overs.',10],
+    ['2nd Innings Available Overs: '+chaseOvers,9],
+    ['Penalty runs to '+team1+' while '+team2+' batted: '+Number(currentInput.penaltyRuns||0),9],
+    ['REVISED DLS TARGET',12],[currentResult.target+' RUNS',18],
+    ['Penalty runs, if any, are included in the target.',9],['RESULT',12],
+    [describeReportOutcome({result:currentResult,finalRuns:ready.finalRuns,wicketsLost:ready.wicketsLost,chasingTeam:team2,defendingTeam:team1}),11]
+  ];
+  const addEvents=(label,events)=>{if(!events.length)return;lines.push([label,11],['No.  Overs  Score  Wickets  Overs lost',8]);events.forEach((e,i)=>lines.push([(i+1)+'     '+ballsToOvers(oversToBalls(e.oversBowled))+'      '+(e.scoreAtEvent??'-')+'      '+e.wickets+'        '+ballsToOvers(oversToBalls(e.oversLost)),8]));};
+  addEvents('First-innings interruption record',currentInput.firstEvents||[]);
+  addEvents('Second-innings interruption record',currentInput.secondEvents||[]);
+  lines.push(['',9],['Generated locally by the Electronic Cricket Toolkit. This is a user-generated calculation summary, not an ICC-issued or certified match report. Verify official match decisions against the authorised DLS application and applicable playing conditions.',7]);
+  const capturer=$('reportCapturerFullName').value.trim();if(capturer)lines.push(['Report prepared by: '+capturer,8]);
+  const W=595.28,H=841.89,M=46, pages=[];let cmds=[],y=H-55;
+  const wrap=(s,max)=>{let out=[],line='';for(const word of safe(s).split(/\\s+/)){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word;}else line=next;}if(line)out.push(line);return out.length?out:[''];};
+  for(const [value,size] of lines){for(const chunk of wrap(value,size===7?115:90)){if(y<55){pages.push(cmds);cmds=[];y=H-55;}cmds.push('BT /F1 '+size+' Tf 0.10 0.17 0.27 rg 1 0 0 1 '+M+' '+y.toFixed(2)+' Tm ('+esc(chunk)+') Tj ET');y-=size+6;}}
+  if(cmds.length)pages.push(cmds);
+  const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';let refs=[];
+  pages.forEach((p,i)=>{const pi=4+i*2,ci=pi+1,stream=p.join('\n');refs.push(pi+' 0 R');objs[pi]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+ci+' 0 R >>';objs[ci]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';});
+  objs[2]='<< /Type /Pages /Kids ['+refs.join(' ')+'] /Count '+pages.length+' >>';
+  let pdf='%PDF-1.4\n';const offsets=[0];for(let i=1;i<objs.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n';}
+  const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';for(let i=1;i<objs.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
 }
-
-$('createMatchReport').addEventListener('click', () => {
-  try {
-    const file = createReportFile();
-    const url = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.download = file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    $('reportAvailability').textContent = 'Report opened in a new tab where supported. If it does not open, check your downloads.';
-  } catch (error) {
-    $('reportAvailability').textContent = error?.message || 'Could not create the match report.';
-  }
+$('createMatchReport').addEventListener('click',()=>{
+  try{const blob=createReportPdfBlob();downloadBlob(safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',blob,'application/pdf');$('reportAvailability').textContent='PDF report generated. Check your downloads.';}
+  catch(error){$('reportAvailability').textContent=error?.message||'Could not create the PDF match report.';}
 });
-
-$('shareMatchReport').addEventListener('click', async () => {
-  try {
-    const file = createReportFile();
-    if (typeof navigator.share !== 'function' ||
-        typeof navigator.canShare !== 'function' ||
-        !navigator.canShare({ files: [file] })) {
-      downloadBlob(file.name, await file.text(), 'text/html;charset=utf-8');
-      $('reportAvailability').textContent = 'File sharing is not supported here. The report was downloaded instead.';
-      return;
-    }
-    await navigator.share({
-      files: [file],
-      title: 'DLS match report',
-      text: 'Electronic Cricket Toolkit — DLS match report'
-    });
-    $('reportAvailability').textContent = 'Report shared.';
-  } catch (error) {
-    if (error?.name === 'AbortError') {
-      $('reportAvailability').textContent = 'Sharing cancelled.';
-      return;
-    }
-    $('reportAvailability').textContent = error?.message || 'Could not share the match report.';
-  }
+$('shareMatchReport').addEventListener('click',async()=>{
+  try{const blob=createReportPdfBlob(),file=new File([blob],safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',{type:'application/pdf'});
+    if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function'||!navigator.canShare({files:[file]})){downloadBlob(file.name,blob,'application/pdf');$('reportAvailability').textContent='File sharing is not supported here. The PDF was downloaded instead.';return;}
+    await navigator.share({files:[file],title:'DLS match report',text:'Electronic Cricket Toolkit - DLS match report'});$('reportAvailability').textContent='PDF report shared.';
+  }catch(error){if(error?.name==='AbortError'){$('reportAvailability').textContent='Sharing cancelled.';return;}$('reportAvailability').textContent=error?.message||'Could not share the PDF match report.';}
 });
 
 $('exportScenario').addEventListener('click', () => {
