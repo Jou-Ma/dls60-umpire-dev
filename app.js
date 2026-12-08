@@ -875,7 +875,7 @@ function createReportPdfBlob() {
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
 
-  const W = 595.28, H = 841.89, L = 48, R = 547, CONTENT_BOTTOM = 105;
+  const W = 595.28, H = 841.89, L = 48, R = 547, CONTENT_BOTTOM = 735;
   const pages = [];
   let commands = [], y = 0, pageNo = 1;
   const navy = '0.10 0.20 0.32', ink = '0.13 0.17 0.22';
@@ -935,18 +935,23 @@ function createReportPdfBlob() {
   };
   const eventTable = (label, events) => {
     if (!events.length) return;
-    ensure(66 + events.length*25);
     section(label);
     const cols = [L+10, L+75, L+175, L+270, L+380];
-    rect(L, y, R-L, 22, navy);
-    text('No.', cols[0], y+6, 8, 'F2', white);
-    text('Overs', cols[1], y+6, 8, 'F2', white);
-    text('Score', cols[2], y+6, 8, 'F2', white);
-    text('Wickets', cols[3], y+6, 8, 'F2', white);
-    text('Overs lost', cols[4], y+6, 8, 'F2', white);
-    y += 22;
+    const drawTableHeader = () => {
+      rect(L, y, R-L, 22, navy);
+      text('No.', cols[0], y+6, 8, 'F2', white);
+      text('Overs', cols[1], y+6, 8, 'F2', white);
+      text('Score', cols[2], y+6, 8, 'F2', white);
+      text('Wickets', cols[3], y+6, 8, 'F2', white);
+      text('Overs lost', cols[4], y+6, 8, 'F2', white);
+      y += 22;
+    };
+    ensure(47);
+    drawTableHeader();
     events.forEach((event, index) => {
+      const pageBeforeRow = pageNo;
       ensure(25);
+      if (pageNo !== pageBeforeRow) drawTableHeader();
       if (index % 2 === 0) rect(L, y, R-L, 25, '0.96 0.97 0.98');
       const values = [
         String(index+1),
