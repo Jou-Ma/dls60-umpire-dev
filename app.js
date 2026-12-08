@@ -875,6 +875,7 @@ function createReportPdfBlob() {
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
 
+  const compactSingleInterruption = firstEvents.length + secondEvents.length <= 1;
   const W = 595.28, H = 841.89, L = 48, R = 547, CONTENT_BOTTOM = 735;
   const pages = [];
   let commands = [], y = 0, pageNo = 1;
@@ -912,9 +913,9 @@ function createReportPdfBlob() {
   const newPage = () => { if (commands.length) finishPage(); y = 52; };
   const ensure = height => { if (y + height > CONTENT_BOTTOM) newPage(); };
   const section = label => {
-    ensure(34); y += 8; rect(L, y, 4, 18, accent);
+    ensure(compactSingleInterruption ? 29 : 34); y += compactSingleInterruption ? 5 : 8; rect(L, y, 4, 18, accent);
     text(label.toUpperCase(), L+13, y+2, 10, 'F2', navy);
-    y += 29;
+    y += compactSingleInterruption ? 23 : 29;
   };
   const paragraph = (value, opts={}) => {
     const size = opts.size || 10, leading = opts.leading || 15;
@@ -924,14 +925,15 @@ function createReportPdfBlob() {
     y += opts.gap || 0;
   };
   const scoreCard = (label, score, detail, extra) => {
-    ensure(94);
-    rect(L, y, R-L, 75, pale);
-    rect(L, y, 4, 75, navy);
-    text(label.toUpperCase(), L+16, y+10, 8, 'F2', muted);
-    text(score, L+16, y+25, 17, 'F2', navy);
-    text(detail, L+16, y+51, 9, 'F1', ink);
-    if (extra) text(extra, 360, y+51, 8.5, 'F1', muted);
-    y += 88;
+    const cardHeight = compactSingleInterruption ? 66 : 75;
+    ensure(cardHeight + (compactSingleInterruption ? 10 : 19));
+    rect(L, y, R-L, cardHeight, pale);
+    rect(L, y, 4, cardHeight, navy);
+    text(label.toUpperCase(), L+16, y+(compactSingleInterruption?8:10), 8, 'F2', muted);
+    text(score, L+16, y+(compactSingleInterruption?21:25), 17, 'F2', navy);
+    text(detail, L+16, y+(compactSingleInterruption?45:51), 9, 'F1', ink);
+    if (extra) text(extra, 360, y+(compactSingleInterruption?45:51), 8.5, 'F1', muted);
+    y += compactSingleInterruption ? 76 : 88;
   };
   const eventTable = (label, events) => {
     if (!events.length) return;
@@ -964,7 +966,7 @@ function createReportPdfBlob() {
       rule(L, y+25, R, '0.87 0.89 0.91', 0.4);
       y += 25;
     });
-    y += 10;
+    y += compactSingleInterruption ? 5 : 10;
   };
 
   // Header and match identification
@@ -976,27 +978,28 @@ function createReportPdfBlob() {
   titleLines.forEach(line => { text(line, L, titleY, 13, 'F1', ink); titleY += 18; });
   y = titleY + 8;
   const meta = [competition, venue, matchDate].filter(Boolean).join('  |  ');
-  paragraph(meta, { size:9, color:muted, leading:13, gap:5 });
-  paragraph('Format: '+currentInput.matchTypeLabel+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:9});
+  paragraph(meta, { size:9, color:muted, leading:13, gap:compactSingleInterruption?2:5 });
+  paragraph('Format: '+currentInput.matchTypeLabel+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
 
   section('First innings - '+team1);
   scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs available: '+firstOvers, '');
-  paragraph('First-innings available overs: '+firstOvers, {size:9,color:muted,gap:5});
+  paragraph('First-innings available overs: '+firstOvers, {size:9,color:muted,gap:compactSingleInterruption?2:5});
 
   section('Second innings - '+team2);
   scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available: '+secondOvers);
-  paragraph('Penalty runs awarded to '+team1+' while '+team2+' batted: '+penaltyRuns, {size:9,color:muted,gap:4});
+  paragraph('Penalty runs awarded to '+team1+' while '+team2+' batted: '+penaltyRuns, {size:9,color:muted,gap:compactSingleInterruption?2:4});
 
   eventTable('First-innings interruption record', firstEvents);
   eventTable('Second-innings interruption record', secondEvents);
 
-  ensure(120);
+  const targetHeight = compactSingleInterruption ? 64 : 76;
+  ensure(compactSingleInterruption ? 102 : 120);
   section('Revised DLS target');
-  rect(L, y, R-L, 76, '0.92 0.95 0.98');
-  text('TARGET', L+16, y+12, 8, 'F2', muted);
-  text(String(currentResult.target)+' RUNS', L+16, y+27, 23, 'F2', navy);
-  text('Penalty runs, if any, are included in the target.', L+205, y+38, 8.5, 'F1', muted);
-  y += 91;
+  rect(L, y, R-L, targetHeight, '0.92 0.95 0.98');
+  text('TARGET', L+16, y+(compactSingleInterruption?9:12), 8, 'F2', muted);
+  text(String(currentResult.target)+' RUNS', L+16, y+(compactSingleInterruption?21:27), 23, 'F2', navy);
+  text('Penalty runs, if any, are included in the target.', L+205, y+(compactSingleInterruption?32:38), 8.5, 'F1', muted);
+  y += compactSingleInterruption ? 76 : 91;
 
   ensure(74);
   section('Result');
