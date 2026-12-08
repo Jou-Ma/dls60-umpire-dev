@@ -946,7 +946,7 @@ function createReportPdfBlob() {
   y = titleY + 8;
   const meta = [competition, venue, matchDate].filter(Boolean).join('  |  ');
   paragraph(meta, { size:9, color:muted, leading:13, gap:compactSingleInterruption?2:5 });
-  paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\\s*minimum\\s+\\d+\\s+overs\\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
+  paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
 
   section('First innings - '+team1);
   scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs available: '+firstOvers, '');
