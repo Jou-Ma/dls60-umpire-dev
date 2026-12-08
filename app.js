@@ -831,7 +831,6 @@ function createReportPdfBlob() {
     ? new Date(dateValue + 'T12:00:00').toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
     : new Date().toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' });
   const title = currentInput.matchName || (team1 + ' vs ' + team2);
-  const firstOvers = prettyOvers(currentResult.firstRemainingOvers);
   const secondOvers = formatOvers(currentResult.finalSecondOvers);
   const finalOvers = ready.finalOvers == null ? secondOvers : formatOvers(ready.finalOvers);
   const penaltyRuns = Number(currentInput.penaltyRuns || 0);
@@ -949,7 +948,7 @@ function createReportPdfBlob() {
   paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
 
   section('First innings - '+team1);
-  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+firstOvers, 'Overs available: '+firstOvers);
+  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+formatOvers(currentInput.firstOvers), 'Overs available: '+prettyOvers(currentResult.firstRemainingOvers));
 
   section('Second innings - '+team2);
   scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available: '+secondOvers);
