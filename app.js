@@ -949,8 +949,7 @@ function createReportPdfBlob() {
   paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
 
   section('First innings - '+team1);
-  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs available: '+firstOvers, '');
-  paragraph('First-innings available overs: '+firstOvers, {size:9,color:muted,gap:compactSingleInterruption?2:5});
+  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+firstOvers, 'Overs available: '+firstOvers);
 
   section('Second innings - '+team2);
   scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available: '+secondOvers);
