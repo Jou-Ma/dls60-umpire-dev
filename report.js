@@ -80,18 +80,50 @@ export function evaluateReportReadiness({
   return { eligible: true, code, message, finalRuns, wicketsLost, finalOvers };
 }
 
+/** Derive the live match outcome from the same DLS par-at-stoppage row used by the app. */
+export function describeInterruptionOutcome({ result, secondEvents = [], chasingTeam = 'Team B', defendingTeam = 'Team A' }) {
+  if (!result || !Array.isArray(secondEvents) || !secondEvents.length) return '';
+  const lastEvent = secondEvents[secondEvents.length - 1];
+  const score = Number(lastEvent.scoreAtEvent);
+  const wickets = Number(lastEvent.wickets);
+  const stoppageRow = result.ballRows?.[0];
+  const parValue = stoppageRow?.par?.[wickets];
+  if (!Number.isInteger(score) || !Number.isFinite(Number(parValue))) return '';
+  const par = Number(parValue);
+  const inningsComplete = stoppageRow?.oversRemaining === '0.0';
+
+  if (!inningsComplete && score < result.target && !result.noResult) {
+    const runsRequired = result.target - score;
+    const oversRemaining = stoppageRow?.oversRemaining;
+    if (runsRequired > 0 && oversRemaining && oversRemaining !== '0.0') {
+      return `${chasingTeam} need ${runsRequired.toLocaleString('en-ZA')} more runs (in ${oversRemaining} overs)`;
+    }
+    return '';
+  }
+
+  if (score > par) return `${chasingTeam} won by ${score - par} runs`;
+  if (score < par) return `${defendingTeam} won by ${par - score} runs`;
+  return 'Match Tied';
+}
+
 /** Build neutral, outcome-aware wording using the recorded final score. */
 export function describeReportOutcome({
   result,
   finalRuns,
   wicketsLost = null,
   chasingTeam = 'Team B',
-  defendingTeam = 'Team A'
+  defendingTeam = 'Team A',
+  secondEvents = []
 }) {
+  const interruptionOutcome = describeInterruptionOutcome({ result, secondEvents, chasingTeam, defendingTeam });
   const score = `${finalRuns}${wicketsLost == null ? '' : `/${wicketsLost}`}`;
 
   if (result.noResult) {
     return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · No Result.`;
+  }
+
+  if (interruptionOutcome && !interruptionOutcome.includes(' need ')) {
+    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${interruptionOutcome}.`;
   }
 
   if (finalRuns >= result.target) {
