@@ -356,8 +356,8 @@ export function calculateMatch(input) {
       minimumFailedSides.push(`second innings: ${ballsToOvers(finalSecondBalls)} overs available`);
     }
   }
-  const noResult = minimumFailedSides.length > 0;
-  const noResultReason = noResult
+  let noResult = minimumFailedSides.length > 0;
+  let noResultReason = noResult
     ? `${minimumFailedSides.join('; ')}; the minimum is ${minOversPerSide} overs per side.`
     : null;
 
@@ -374,6 +374,23 @@ export function calculateMatch(input) {
   const latestStoppageWickets = secondEvents.length
     ? secondEvents[secondEvents.length - 1].wickets
     : 0;
+
+  // If all remaining overs are abandoned at a second-innings stoppage, a
+  // result already achieved at that stoppage takes precedence over the
+  // minimum-overs requirement. A side level with par has tied; a side ahead
+  // of par has won. A side behind par remains No Result if the minimum fails.
+  const finalSecondEvent = secondEvents[secondEvents.length - 1];
+  const firstInningsMinimumFailed = minimumFailedSides.some(reason => reason.startsWith('first innings:'));
+  if (noResult && !firstInningsMinimumFailed && finalSecondEvent?.allRemainingLost
+      && Number.isInteger(finalSecondEvent.scoreAtEvent)) {
+    const parAtStoppage = finalSecondEvent.wickets >= 10
+      ? target - 1
+      : parScore(remainingAtLatestStoppageBalls / 6, finalSecondEvent.wickets, target, firstRuns, lambda, adj);
+    if (Number.isFinite(parAtStoppage) && finalSecondEvent.scoreAtEvent >= parAtStoppage) {
+      noResult = false;
+      noResultReason = null;
+    }
+  }
   const makeParCells = (remainingBalls) => {
     const remaining = remainingBalls / 6;
     return Array.from({ length: 10 }, (_, wickets) =>
