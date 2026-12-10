@@ -556,7 +556,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   targetCaption.textContent = showStoppageParAsHeadline
     ? 'Par score'
     : hasStoppagePar && !result.noResult
-      ? `Runs to win · ${result.finalSecondOvers} overs`
+      ? `${result.finalSecondOvers} overs allocated`
       : hasStoppagePar
         ? 'Par score'
         : 'Runs to win';
