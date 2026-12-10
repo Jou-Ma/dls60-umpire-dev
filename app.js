@@ -530,21 +530,36 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     ? result.target - 1
     : result.ballRows?.[0]?.par?.[latestWickets];
   const hasStoppagePar = !!liveOutcome && Number.isFinite(Number(stoppagePar));
-  $('summaryTargetNumber').textContent = (hasStoppagePar ? Number(stoppagePar) : result.target).toLocaleString('en-ZA');
+  const isMatchResult = !!liveOutcome && (liveOutcome.includes(' won by ') || liveOutcome === 'Match Tied');
+  // Keep the revised innings target visible after a numeric overs-lost entry.
+  // The live par score is a separate match-position indicator, not a replacement
+  // for the revised target. Only a completed result uses the stoppage par as
+  // the headline figure; a No Result keeps its provisional-target treatment.
+  const showStoppageParAsHeadline = hasStoppagePar && isMatchResult;
+  $('summaryTargetNumber').textContent = (showStoppageParAsHeadline ? Number(stoppagePar) : result.target).toLocaleString('en-ZA');
   if (liveOutcome) {
-    $('matchOutcomeText').textContent = liveOutcome;
+    $('matchOutcomeText').textContent = hasStoppagePar && !isMatchResult && !result.noResult
+      ? `CURRENT DLS POSITION: ${liveOutcome}`
+      : liveOutcome;
     matchOutcome.classList.remove('hidden');
   }
   const targetLabel = matchOutcome.querySelector('.target-label');
   const targetCaption = matchOutcome.querySelector('.target-caption');
-  const isMatchResult = !!liveOutcome && (liveOutcome.includes(' won by ') || liveOutcome === 'Match Tied');
   if (isMatchResult) $('resultTitle').textContent = liveOutcome === 'Match Tied' ? 'Match tied' : 'Match result';
   targetLabel.textContent = result.noResult
     ? 'PROVISIONAL DLS TARGET · NO RESULT'
-    : liveOutcome
-      ? (isMatchResult ? 'MATCH RESULT' : 'CURRENT DLS POSITION')
-      : 'SECOND INNINGS TARGET';
-  targetCaption.textContent = hasStoppagePar ? 'Par score' : 'Runs to win';
+    : isMatchResult
+      ? 'MATCH RESULT'
+      : hasStoppagePar
+        ? 'REVISED TARGET'
+        : 'SECOND INNINGS TARGET';
+  targetCaption.textContent = showStoppageParAsHeadline
+    ? 'Par score'
+    : hasStoppagePar && !result.noResult
+      ? `Runs to win · ${result.finalSecondOvers} overs`
+      : hasStoppagePar
+        ? 'Par score'
+        : 'Runs to win';
   const outcome = $('minimumOversOutcome');
   outcome.classList.toggle('hidden', !result.noResult);
   if (result.noResult) {
