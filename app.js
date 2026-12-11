@@ -524,6 +524,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     chasingTeam: $('reportSecondTeam')?.value.trim() || 'Team 2',
     defendingTeam: $('reportFirstTeam')?.value.trim() || 'Team 1'
   });
+  const firstInningsAllRemainingLost = input.firstEvents?.some(event => event.allRemainingLost) || false;
   const latestSecondEvent = input.secondEvents?.[input.secondEvents.length - 1];
   const latestWickets = Number(latestSecondEvent?.wickets);
   const stoppagePar = latestWickets >= 10
@@ -542,6 +543,9 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
       ? `CURRENT DLS POSITION: ${liveOutcome}`
       : liveOutcome;
     matchOutcome.classList.remove('hidden');
+  } else if (firstInningsAllRemainingLost) {
+    $('matchOutcomeText').textContent = `Team 2's innings is allocated ${result.finalSecondOvers} overs following the first-innings abandonment.`;
+    matchOutcome.classList.remove('hidden');
   }
   const targetLabel = matchOutcome.querySelector('.target-label');
   const targetCaption = matchOutcome.querySelector('.target-caption');
@@ -550,7 +554,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     ? 'PROVISIONAL DLS TARGET · NO RESULT'
     : isMatchResult
       ? 'MATCH RESULT'
-      : hasStoppagePar
+      : hasStoppagePar || firstInningsAllRemainingLost
         ? 'REVISED TARGET'
         : 'SECOND INNINGS TARGET';
   targetCaption.textContent = showStoppageParAsHeadline
@@ -559,7 +563,9 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
       ? `${result.finalSecondOvers} overs allocated`
       : hasStoppagePar
         ? 'Par score'
-        : 'Runs to win';
+        : firstInningsAllRemainingLost
+          ? `${result.finalSecondOvers} overs allocated`
+          : 'Runs to win';
   const outcome = $('minimumOversOutcome');
   outcome.classList.toggle('hidden', !result.noResult);
   if (result.noResult) {
