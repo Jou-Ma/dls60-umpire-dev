@@ -517,7 +517,9 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   $('resultSub').textContent = `${input.matchTypeLabel} · First innings: ${input.firstOvers} overs / ${input.firstRuns} runs · chasing allocation: ${formatOvers(input.secondOvers)} overs`;
   const matchOutcome = $('matchOutcome');
   $('matchOutcomeText').textContent = '';
-  matchOutcome.classList.add('hidden');
+  // A successful calculation always has a revised target to display, even
+  // when no second-innings interruption has occurred yet.
+  matchOutcome.classList.remove('hidden');
   const liveOutcome = describeInterruptionOutcome({
     result,
     secondEvents: input.secondEvents,
