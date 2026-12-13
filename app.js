@@ -590,7 +590,6 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   furtherRunsBox.classList.toggle('hidden', !hasFurtherPlay);
   $('furtherRunsValue').textContent = hasFurtherPlay ? String(furtherRuns) : '—';
   $('furtherRunsOvers').textContent = hasFurtherPlay ? `In ${furtherOvers} overs` : 'In — overs';
-  // Report launch buttons remain visible beside the calculation result.
   renderTable(activeTable);
   if (scroll) $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -631,7 +630,6 @@ function renderTable(type) {
   }
   tbody.appendChild(fragment);
   $('exportCsv').dataset.table = type;
-
 }
 
 document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => renderTable(tab.dataset.table)));
@@ -639,9 +637,9 @@ $('matchForm').addEventListener('submit', event => event.preventDefault());
 function clearOutput() {
   currentInput = null;
   currentResult = null;
-  $('exportScenario').disabled = true;
   $('createOverByOverReport')?.setAttribute('disabled', '');
   $('createBallByBallReport')?.setAttribute('disabled', '');
+  $('exportScenario').disabled = true;
   $('calculatedSecondOvers').textContent = '—';
   $('furtherRunsBox')?.classList.add('hidden');
   $('furtherRunsValue').textContent = '—';
