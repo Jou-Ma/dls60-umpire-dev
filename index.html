@@ -120,12 +120,18 @@
       <div id="minimumOversOutcome" class="minimum-overs-outcome hidden" role="status" aria-live="polite"></div>
       <div class="result-grid">
       </div>
-      <div class="resource-summary" id="resourceSummary"></div>
+      <div class="resource-summary report-launch-actions" id="resourceSummary">
+        <button id="createOverByOverReport" class="button button-outline" type="button" disabled>Over-by-over</button>
+        <button id="createBallByBallReport" class="button button-outline" type="button" disabled>Ball-by-ball</button>
+        <button id="createMatchReport" class="button button-primary" type="button" disabled>DLS Match Report</button>
+      </div>
 
 
 
-      <section class="table-panel">
-        <div class="table-heading"><div><h2>PAR SCORE REFERENCES</h2><p class="panel-hint">Rows are generated from the same DLS par-score calculation used for the target. Wickets down are shown from 0 to 9.</p></div><div class="table-actions"><button id="exportCsv" class="button button-outline" type="button">Export current table CSV</button><button id="createParScoreReport" class="button button-outline" type="button" disabled>Create Over-by-over Report</button></div></div>
+      <details class="table-panel par-score-details">
+        <summary>Par Score References</summary>
+        <div class="par-score-content">
+        <div class="table-heading"><div><p class="panel-hint">Rows are generated from the same DLS par-score calculation used for the target. Wickets down are shown from 0 to 9.</p></div><div class="table-actions"><button id="exportCsv" class="button button-outline" type="button">Export current table CSV</button></div></div>
         <div class="tab-bar" role="tablist" aria-label="Par score tables">
           <button class="tab active" data-table="overs" role="tab" aria-selected="true" type="button">OVER BY OVER</button>
           <button class="tab" data-table="balls" role="tab" aria-selected="false" type="button">BALL BY BALL</button>
@@ -135,14 +141,15 @@
           <table id="parTable"><thead></thead><tbody></tbody></table>
         </div>
         <div class="table-footnote">Par score is the score required to be level with the DLS par at the stated point, for the wicket column selected. The winning target is one run more than the target shown above.</div>
-      </section>
+        </div>
+      </details>
 
       <section class="panel report-panel" aria-labelledby="reportHeading">
         <div class="panel-heading report-panel-heading">
           <div><div class="step-label">MATCH REPORT</div><h2 id="reportHeading">DLS MATCH REPORT</h2><p class="panel-hint">Generate the DLS report at any stage after calculating the match. The final score and remaining match details will be requested when you create the report. Wickets lost and overs at finish are optional.</p></div>
           <div class="report-actions report-actions-top">
             <div class="report-button-row">
-              <button id="createMatchReport" class="button button-primary" type="button" disabled>Download PDF</button>
+              
               <button id="shareMatchReport" class="button button-secondary" type="button" disabled>Share PDF</button>
             </div>
             <span id="reportGateTag" class="tag">Calculate a match first</span>
