@@ -500,5 +500,12 @@
   align-items:center;
   justify-content:flex-end;
   gap:8px;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
+}
+.table-actions .button{
+  white-space:nowrap;
+  flex:0 1 auto;
+  font-size:11px;
+  padding-left:12px;
+  padding-right:12px;
 }
