@@ -628,3 +628,4 @@
 #matchForm.dev-form-compact .allocated-overs-field{gap:9px}
 #matchForm.dev-form-compact .allocated-overs-field>span{font-size:10px;letter-spacing:.045em}
 #matchForm.dev-form-compact .allocated-overs-field>input{height:36px;min-height:36px;padding:6px 7px;font:inherit;font-size:12px;line-height:normal;box-sizing:border-box}
+#matchForm.dev-form-compact .penalty-award-row .field>input{height:36px;min-height:36px;padding:6px 7px;font:inherit;font-size:12px;line-height:normal;box-sizing:border-box}
