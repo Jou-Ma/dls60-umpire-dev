@@ -600,7 +600,7 @@
 /* Align innings overs-allocation labels and inputs with the interruption-table headings and fields. */
 .allocated-overs-field{gap:7px}
 .allocated-overs-field>span{
-  min-height:1.25em;
+  min-height:34px;
   display:flex;
   align-items:center;
   color:#435570;
