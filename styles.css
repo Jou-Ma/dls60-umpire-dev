@@ -566,3 +566,32 @@
   .report-launch-actions{gap:7px}
   .report-launch-actions .button{min-width:0;flex:1 1 30%;padding-left:9px;padding-right:9px;font-size:11px}
 }
+
+
+/* Keep the DLS Match Report collapsed until its heading is opened. */
+.report-panel{
+  padding:12px 14px;
+}
+.report-panel>summary{
+  cursor:pointer;
+  list-style-position:inside;
+  padding:2px 0;
+}
+.report-panel-summary .step-label{
+  display:inline-block;
+  margin-right:10px;
+}
+.report-panel-summary h2{
+  display:inline;
+  margin:0;
+  color:var(--navy);
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:0;
+}
+.report-panel-content{
+  padding-top:12px;
+}
+.report-panel:not([open]){
+  padding-bottom:12px;
+}
