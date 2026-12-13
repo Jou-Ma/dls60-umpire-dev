@@ -652,6 +652,7 @@ function clearOutput() {
   currentInput = null;
   currentResult = null;
   $('exportScenario').disabled = true;
+  $('createParScoreReport')?.setAttribute('disabled', '');
   $('calculatedSecondOvers').textContent = '—';
   $('furtherRunsBox')?.classList.add('hidden');
   $('furtherRunsValue').textContent = '—';
@@ -729,6 +730,8 @@ function updateReportAvailability() {
   if (!button) return;
   const readiness = getReportReadiness();
   button.disabled = !readiness.eligible;
+  const parReportButton = $('createParScoreReport');
+  if (parReportButton) parReportButton.disabled = !currentResult;
   if (shareButton) shareButton.disabled = !readiness.eligible;
   const tag = $('reportGateTag');
   const status = $('reportAvailability');
@@ -1091,6 +1094,61 @@ function createReportPdfBlob() {
   pdf += 'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return new Blob([new TextEncoder().encode(pdf)], {type:'application/pdf'});
 }
+function createParScoreReportPdfBlob() {
+  if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
+  const safe = value => String(value ?? '').normalize('NFKD')
+    .replace(/[\\u0300-\\u036f]/g, '').replace(/[–—]/g, '-')
+    .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[^\\x20-\\x7E]/g, '');
+  const esc = value => safe(value).replace(/\\\\/g, '\\\\\\\\')
+    .replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)');
+  const W=595.28,H=841.89,L=48,R=547,CONTENT_BOTTOM=744;
+  const pages=[]; let commands=[], y=0, pageNo=1;
+  const navy='0.10 0.20 0.32', ink='0.13 0.17 0.22', muted='0.38 0.43 0.49', accent='0.90 0.43 0.12', white='1 1 1';
+  const text=(value,x,top,size=9,font='F1',color=ink)=>commands.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+(H-top-size).toFixed(2)+' Tm ('+esc(value)+') Tj ET');
+  const rect=(x,top,width,height,color)=>commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
+  const rule=(x1,top,x2,color='0.87 0.89 0.91',thickness=0.4)=>commands.push(color+' RG '+thickness+' w '+x1+' '+(H-top).toFixed(2)+' m '+x2+' '+(H-top).toFixed(2)+' l S');
+  const footer=()=>{rule(L,773,R,'0.76 0.80 0.84',0.8);text('ELECTRONIC CRICKET TOOLKIT  |  DLS 6.0 PAR SCORE REPORT',L,783,7.5,'F2',muted);text('Generated locally from the current DLS calculation. Verify official decisions against the authorised DLS application.',L,797,7,'F1',muted);text('Page '+pageNo,510,783,7.5,'F1',muted);};
+  const finishPage=()=>{footer();pages.push(commands.join('\\n'));pageNo++;commands=[];};
+  const newPage=()=>{if(commands.length)finishPage();y=48;};
+  const ensure=height=>{if(y+height>CONTENT_BOTTOM)newPage();};
+  const title=currentInput.matchName || 'Match par score report';
+  const date=new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'});
+  const drawTable=(label,rows,overMode)=>{
+    newPage();
+    rect(L,y,4,22,accent);text(label.toUpperCase(),L+13,y+2,11,'F2',navy);y+=31;
+    text(safe(title),L,y,10,'F2',ink);text('Generated: '+date,L+340,y,8,'F1',muted);y+=20;
+    text('PAR SCORE REFERENCES · '+rows.length+' POSITIONS · PAR FOR 0–9 WICKETS',L,y,7.5,'F1',muted);y+=16;
+    const colX=[L+5,L+47,L+87,L+126,L+165,L+204,L+243,L+282,L+321,L+360,L+399,L+438];
+    const headers=[overMode?'OVERS BOWLED':'OVERS / BALLS','OVERS LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
+    const drawHeader=()=>{rect(L,y,R-L,21,navy);headers.forEach((v,i)=>text(v,colX[i],y+6,6.5,'F2',white));y+=21;};
+    drawHeader();
+    rows.forEach((row,index)=>{
+      const before=pageNo;ensure(19);if(pageNo!==before)drawHeader();
+      if(index%2===0)rect(L,y,R-L,19,'0.96 0.97 0.98');
+      const values=[row.oversBowled,row.oversRemaining,...(Array.isArray(row.par)?row.par:[])];
+      values.slice(0,12).forEach((v,i)=>text(v==null?'--':String(v),colX[i],y+5.5,6.5,'F1',ink));
+      rule(L,y+19,R);y+=19;
+    });
+  };
+  drawTable('Over-by-over par score report',currentResult.overRows||[],true);
+  drawTable('Ball-by-ball par score report',currentResult.ballRows||[],false);
+  finishPage();
+  const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  const refs=[];
+  pages.forEach((stream,index)=>{const pageId=5+index*2,contentId=pageId+1;refs.push(pageId+' 0 R');objs[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>';objs[contentId]='<< /Length '+stream.length+' >>\\nstream\\n'+stream+'\\nendstream';});
+  objs[2]='<< /Type /Pages /Kids ['+refs.join(' ')+'] /Count '+pages.length+' >>';
+  let pdf='%PDF-1.4\\n';const offsets=[0];for(let id=1;id<objs.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\\n'+objs[id]+'\\nendobj\\n';}
+  const xref=pdf.length;pdf+='xref\\n0 '+objs.length+'\\n0000000000 65535 f \\n';for(let id=1;id<objs.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \\n';pdf+='trailer\\n<< /Size '+objs.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+  return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
+}
+$('createParScoreReport').addEventListener('click',()=>{
+  try{const blob=createParScoreReportPdfBlob();downloadBlob(safeFilename(currentInput?.matchName)+'-over-by-over-ball-by-ball-report.pdf',blob,'application/pdf');$('tableMeta').textContent='Over-by-over / Ball-by-ball PDF report generated. Check your downloads.';}
+  catch(error){$('tableMeta').textContent=error?.message||'Could not create the par-score report.';}
+});
+
 $('createMatchReport').addEventListener('click',()=>{
   try{const blob=createReportPdfBlob();downloadBlob(safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',blob,'application/pdf');$('reportAvailability').textContent='PDF report generated. Check your downloads.';}
   catch(error){$('reportAvailability').textContent=error?.message||'Could not create the PDF match report.';}
