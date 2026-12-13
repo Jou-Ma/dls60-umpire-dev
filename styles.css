@@ -598,7 +598,7 @@
 
 
 /* Align innings overs-allocation labels and inputs with the interruption-table headings and fields. */
-.allocated-overs-field{gap:7px}
+.allocated-overs-field{gap:9px}
 .allocated-overs-field>span{
   min-height:34px;
   display:flex;
