@@ -732,10 +732,12 @@ function updateReportAvailability() {
   const shareButton = $('shareMatchReport');
   if (!button) return;
   const readiness = getReportReadiness();
-  button.disabled = !readiness.eligible;
+  // The report button opens the prompts that collect the final score and metadata.
+  // Enable it after calculation; validate the prompted values before generating.
+  button.disabled = !currentResult;
   const parReportButton = $('createParScoreReport');
   if (parReportButton) parReportButton.disabled = !currentResult;
-  if (shareButton) shareButton.disabled = !readiness.eligible;
+  if (shareButton) shareButton.disabled = !currentResult;
   const tag = $('reportGateTag');
   const status = $('reportAvailability');
   if (!currentResult) {
