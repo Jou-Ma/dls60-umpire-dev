@@ -590,20 +590,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   furtherRunsBox.classList.toggle('hidden', !hasFurtherPlay);
   $('furtherRunsValue').textContent = hasFurtherPlay ? String(furtherRuns) : '—';
   $('furtherRunsOvers').textContent = hasFurtherPlay ? `In ${furtherOvers} overs` : 'In — overs';
-  $('resourceSummary').replaceChildren();
-  const chips = [
-    `First-innings overs lost: ${prettyOvers(result.firstResourcesLost)}`,
-    `Second-innings overs lost: ${prettyOvers(result.secondResourcesLost)}`,
-    `First-innings interruptions: ${input.firstEvents.length}`,
-    `Second-innings interruptions: ${input.secondEvents.length}`,
-    `Minimum overs per side: ${input.minOversPerSide}`
-  ];
-  for (const label of chips) {
-    const chip = document.createElement('span');
-    chip.className = 'resource-chip';
-    chip.textContent = label;
-    $('resourceSummary').appendChild(chip);
-  }
+  // Report launch buttons remain visible beside the calculation result.
   renderTable(activeTable);
   if (scroll) $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -644,9 +631,7 @@ function renderTable(type) {
   }
   tbody.appendChild(fragment);
   $('exportCsv').dataset.table = type;
-  $('createParScoreReport').textContent = type === 'overs'
-    ? 'Create Over-by-over Report'
-    : 'Create Ball-by-ball Report';
+
 }
 
 document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => renderTable(tab.dataset.table)));
@@ -655,7 +640,8 @@ function clearOutput() {
   currentInput = null;
   currentResult = null;
   $('exportScenario').disabled = true;
-  $('createParScoreReport')?.setAttribute('disabled', '');
+  $('createOverByOverReport')?.setAttribute('disabled', '');
+  $('createBallByBallReport')?.setAttribute('disabled', '');
   $('calculatedSecondOvers').textContent = '—';
   $('furtherRunsBox')?.classList.add('hidden');
   $('furtherRunsValue').textContent = '—';
@@ -734,8 +720,10 @@ function updateReportAvailability() {
   // The report prompts collect the final score and remaining details.
   // A successful match calculation is therefore sufficient to make the report ready.
   button.disabled = !currentResult;
-  const parReportButton = $('createParScoreReport');
-  if (parReportButton) parReportButton.disabled = !currentResult;
+  const overReportButton = $('createOverByOverReport');
+  const ballReportButton = $('createBallByBallReport');
+  if (overReportButton) overReportButton.disabled = !currentResult;
+  if (ballReportButton) ballReportButton.disabled = !currentResult;
   if (shareButton) shareButton.disabled = !currentResult;
   const tag = $('reportGateTag');
   const status = $('reportAvailability');
@@ -1196,17 +1184,20 @@ function promptParScoreReportDetails() {
   };
   return details;
 }
-$('createParScoreReport').addEventListener('click',()=>{
-  try{
+function downloadParScoreReport(type) {
+  try {
     const details = promptParScoreReportDetails();
     if (!details) return;
-    const type = activeTable === 'balls' ? 'balls' : 'overs';
     const label = type === 'balls' ? 'ball-by-ball' : 'over-by-over';
     const blob = createParScoreReportPdfBlob(type);
     downloadBlob(safeFilename(currentInput?.matchName)+'-'+label+'-par-score-report.pdf',blob,'application/pdf');
     $('tableMeta').textContent = (type === 'balls' ? 'Ball-by-ball' : 'Over-by-over')+' PDF report generated. Check your downloads.';
-  } catch(error){$('tableMeta').textContent=error?.message||'Could not create the par-score report.';}
-});
+  } catch(error) {
+    $('tableMeta').textContent=error?.message||'Could not create the par-score report.';
+  }
+}
+$('createOverByOverReport').addEventListener('click',()=>downloadParScoreReport('overs'));
+$('createBallByBallReport').addEventListener('click',()=>downloadParScoreReport('balls'));
 
 function promptDlsReportDetails() {
   const localDate = () => {
