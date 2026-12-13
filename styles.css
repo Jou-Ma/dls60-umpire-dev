@@ -522,3 +522,15 @@
 .report-fields>summary{cursor:pointer;color:#36516f;font-size:12px;font-weight:750}
 .report-fields-content{padding-top:12px}
 .report-fields-content>.report-details{margin-top:10px}
+
+/* Keep report actions at the upper-right of the Match Report panel. */
+.report-panel-heading{align-items:flex-start;justify-content:space-between;gap:20px}
+.report-actions.report-actions-top{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:6px;margin:0;text-align:right}
+.report-actions-top .report-button-row{order:0;justify-content:flex-end}
+.report-actions-top #reportGateTag{order:1}
+.report-actions-top .report-availability{order:2;margin:0;max-width:300px;text-align:right}
+@media(max-width:700px){
+ .report-panel-heading{flex-direction:column;gap:12px}
+ .report-actions.report-actions-top{width:100%;align-items:flex-end}
+ .report-actions-top .report-button-row{display:flex;justify-content:flex-end}
+}
