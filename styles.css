@@ -339,7 +339,7 @@
 .event-table td{padding:7px 8px;border-bottom:1px solid #edf0f4;vertical-align:middle}
 .event-table tbody tr:last-child td{border-bottom:0}
 .event-table .event-field{display:block;min-width:0}
-.event-table .event-field input{width:100%;min-width:0;min-height:38px;padding:7px 9px;border:1px solid #cfd8e4;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.event-table .event-field input{width:100%;min-width:0;height:36px;min-height:36px;padding:6px 7px;border:1px solid #cfd8e4;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px;line-height:normal;box-sizing:border-box}
 .event-table .event-field input:focus{outline:none;border-color:#6b95df;box-shadow:0 0 0 3px #2463c81a}
 .event-table .event-field .field-error{display:none}
 .event-table .event-field.is-invalid .field-error{display:block}
@@ -612,11 +612,15 @@
 }
 .allocated-overs-field>input{
   width:100%;
-  min-height:38px;
-  padding:7px 9px;
+  height:36px;
+  min-height:36px;
+  padding:6px 7px;
   border-radius:7px;
+  font:inherit;
   font-size:12px;
+  line-height:normal;
+  box-sizing:border-box;
 }
 #matchForm.dev-form-compact .allocated-overs-field{gap:9px}
 #matchForm.dev-form-compact .allocated-overs-field>span{font-size:10px;letter-spacing:.045em}
-#matchForm.dev-form-compact .allocated-overs-field>input{min-height:38px;padding:7px 9px;font-size:12px}
+#matchForm.dev-form-compact .allocated-overs-field>input{height:36px;min-height:36px;padding:6px 7px;font:inherit;font-size:12px;line-height:normal;box-sizing:border-box}
