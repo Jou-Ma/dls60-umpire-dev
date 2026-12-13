@@ -140,15 +140,18 @@
       <section class="panel report-panel" aria-labelledby="reportHeading">
         <div class="panel-heading">
           <div><div class="step-label">MATCH REPORT</div><h2 id="reportHeading">DLS MATCH REPORT</h2><p class="panel-hint">Generate the DLS report at any stage after calculating the match. The final score and remaining match details will be requested when you create the report. Wickets lost and overs at finish are optional.</p></div>
-          <span id="reportGateTag" class="tag">Calculate a match first</span>
         </div>
         <div class="report-actions report-actions-top">
-          <p id="reportAvailability" class="report-availability" aria-live="polite">Calculate a match to enable the report.</p>
           <div class="report-button-row">
             <button id="createMatchReport" class="button button-primary" type="button" disabled>Download PDF</button>
             <button id="shareMatchReport" class="button button-secondary" type="button" disabled>Share PDF</button>
           </div>
+          <span id="reportGateTag" class="tag">Calculate a match first</span>
+          <p id="reportAvailability" class="report-availability" aria-live="polite">Calculate a match to enable the report.</p>
         </div>
+        <details class="report-fields">
+          <summary>Show report fields</summary>
+          <div class="report-fields-content">
         <div class="field-grid field-grid-3 report-score-grid">
           <label class="field"><span>CHASING TEAM'S FINAL SCORE</span><input id="secondFinalRuns" type="number" min="0" max="999" step="1" placeholder="Enter final runs"></label>
           <label class="field"><span>WICKETS LOST AT FINISH <small>optional</small></span><input id="secondFinalWickets" type="number" min="0" max="10" step="1" placeholder="e.g. 4"></label>
@@ -164,6 +167,8 @@
             <label class="field"><span>Team batting second</span><input id="reportSecondTeam" type="text" maxlength="80" placeholder="Chasing team"></label>
             <label class="field"><span>Venue</span><input id="reportVenue" type="text" maxlength="100" placeholder="Ground / venue"></label>
             <label class="field"><span>Match date</span><input id="reportDate" type="date"></label>
+          </div>
+          </details>
           </div>
         </details>
       </section>
