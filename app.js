@@ -1116,12 +1116,15 @@ function createParScoreReportPdfBlob(tableType = activeTable) {
   const finishPage=()=>{footer();pages.push(commands.join('\n'));pageNo++;commands=[];};
   const newPage=()=>{if(commands.length)finishPage();y=48;};
   const ensure=height=>{if(y+height>CONTENT_BOTTOM)newPage();};
-  const title=currentInput.matchName || 'Match par score report';
-  const date=new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'});
+  const title=currentInput.matchName || [currentInput.firstTeam,currentInput.secondTeam].filter(Boolean).join(' vs ') || 'Match par score report';
+  const rawMatchDate=currentInput.reportDate || $('reportDate').value || '';
+  const date=rawMatchDate ? new Date(rawMatchDate+'T12:00:00').toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}) : '';
+  const capturedBy=currentInput.capturedBy || $('reportCapturerFullName').value.trim();
   const drawTable=(label,rows,overMode)=>{
     newPage();
     rect(L,y,4,22,accent);text(label.toUpperCase(),L+13,y+2,11,'F2',navy);y+=31;
-    text(safe(title),L,y,10,'F2',ink);text('Generated: '+date,L+340,y,8,'F1',muted);y+=20;
+    text(safe(title),L,y,10,'F2',ink);y+=15;
+    text('MATCH DATE: '+(date || 'Not supplied')+'    CAPTURED BY: '+(capturedBy || 'Not supplied'),L,y,7.5,'F1',muted);y+=15;
     text('PAR SCORE REFERENCES · '+rows.length+' POSITIONS · PAR FOR 0–9 WICKETS',L,y,7.5,'F1',muted);y+=16;
     const colX=[L+5,L+47,L+87,L+126,L+165,L+204,L+243,L+282,L+321,L+360,L+399,L+438];
     const headers=[overMode?'OVERS BOWLED':'OVERS / BALLS','OVERS LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
@@ -1152,8 +1155,51 @@ function createParScoreReportPdfBlob(tableType = activeTable) {
   const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';for(let id=1;id<objs.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
 }
+function promptParScoreReportDetails() {
+  const currentDate = new Date().toLocaleDateString('en-CA');
+  const ask = (label, existing, fallback = '') => window.prompt(label, existing || fallback);
+  const first = ask('Team batting first', $('reportFirstTeam').value.trim());
+  if (first === null) return null;
+  const second = ask('Team batting second', $('reportSecondTeam').value.trim());
+  if (second === null) return null;
+  const matchDate = ask('Match date (YYYY-MM-DD)', $('reportDate').value || currentDate);
+  if (matchDate === null) return null;
+  const capturedBy = ask('Captured by', $('reportCapturerFullName').value.trim());
+  if (capturedBy === null) return null;
+  const details = {
+    first: first.trim(),
+    second: second.trim(),
+    matchDate: matchDate.trim(),
+    capturedBy: capturedBy.trim()
+  };
+  if (!details.first || !details.second || !details.matchDate || !details.capturedBy) {
+    window.alert('All four details are required to create the Par Score Reference report.');
+    return null;
+  }
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(details.matchDate) || Number.isNaN(Date.parse(details.matchDate))) {
+    window.alert('Enter the match date in YYYY-MM-DD format.');
+    return null;
+  }
+  $('reportFirstTeam').value = details.first;
+  $('reportSecondTeam').value = details.second;
+  $('reportDate').value = details.matchDate;
+  $('reportCapturerFullName').value = details.capturedBy;
+  $('matchName').value = details.first + ' vs ' + details.second;
+  currentInput = {
+    ...currentInput,
+    matchName: $('matchName').value,
+    firstTeam: details.first,
+    secondTeam: details.second,
+    reportDate: details.matchDate,
+    capturedBy: details.capturedBy,
+    capturerFullName: details.capturedBy
+  };
+  return details;
+}
 $('createParScoreReport').addEventListener('click',()=>{
   try{
+    const details = promptParScoreReportDetails();
+    if (!details) return;
     const type = activeTable === 'balls' ? 'balls' : 'overs';
     const label = type === 'balls' ? 'ball-by-ball' : 'over-by-over';
     const blob = createParScoreReportPdfBlob(type);
