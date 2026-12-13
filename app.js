@@ -1043,6 +1043,32 @@ function createReportPdfBlob() {
   const preparedBy = $('reportCapturerFullName').value.trim();
   if (preparedBy) paragraph('Report prepared by: '+preparedBy, {size:8.5,color:muted,gap:3});
 
+  // Append the complete ball-by-ball par-score reference table on a fresh final page.
+  finishPage();
+  y = 52;
+  section('Ball-by-ball par score references');
+  const ballRows = Array.isArray(currentResult.ballRows) ? currentResult.ballRows : [];
+  const ballCols = [L+5, L+43, L+82, L+120, L+158, L+196, L+234, L+272, L+310, L+348, L+386, L+424];
+  const ballHeaders = ['OVERS','LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
+  const drawBallHeader = () => {
+    rect(L, y, R-L, 20, navy);
+    ballHeaders.forEach((label, index) => text(label, ballCols[index], y+6, 6.3, 'F2', white));
+    y += 20;
+  };
+  drawBallHeader();
+  ballRows.forEach((row, index) => {
+    const pageBeforeRow = pageNo;
+    ensure(19);
+    if (pageNo !== pageBeforeRow) drawBallHeader();
+    if (index % 2 === 0) rect(L, y, R-L, 19, '0.96 0.97 0.98');
+    const values = [row.oversBowled, row.oversRemaining, ...(Array.isArray(row.par) ? row.par : [])];
+    values.slice(0, 12).forEach((value, colIndex) => {
+      text(value == null ? '--' : String(value), ballCols[colIndex], y+5.5, 6.5, 'F1', ink);
+    });
+    rule(L, y+19, R, '0.87 0.89 0.91', 0.4);
+    y += 19;
+  });
+
   finishPage();
   const objs = [];
   objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
