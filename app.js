@@ -1127,7 +1127,7 @@ function createParScoreReportPdfBlob(tableType = activeTable) {
     text('MATCH DATE: '+(date || 'Not supplied')+'    CAPTURED BY: '+(capturedBy || 'Not supplied'),L,y,7.5,'F1',muted);y+=15;
     text('PAR SCORE REFERENCES · '+rows.length+' POSITIONS · PAR FOR 0–9 WICKETS',L,y,7.5,'F1',muted);y+=16;
     const colX=[L+5,L+47,L+87,L+126,L+165,L+204,L+243,L+282,L+321,L+360,L+399,L+438];
-    const headers=[overMode?'OVERS BOWLED':'OVERS / BALLS','OVERS LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
+    const headers=[overMode?'OVERS':'OVER.BALL','LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
     const drawHeader=()=>{rect(L,y,R-L,21,navy);headers.forEach((v,i)=>text(v,colX[i],y+6,6.5,'F2',white));y+=21;};
     drawHeader();
     rows.forEach((row,index)=>{
