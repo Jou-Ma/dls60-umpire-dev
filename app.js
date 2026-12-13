@@ -1097,11 +1097,11 @@ function createReportPdfBlob() {
 function createParScoreReportPdfBlob() {
   if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
   const safe = value => String(value ?? '').normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '').replace(/[–—]/g, '-')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[–—]/g, '-')
     .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
-    .replace(/[^\\x20-\\x7E]/g, '');
-  const esc = value => safe(value).replace(/\\\\/g, '\\\\\\\\')
-    .replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)');
+    .replace(/[^\x20-\x7E]/g, '');
+  const esc = value => safe(value).replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(').replace(/\)/g, '\\)');
   const W=595.28,H=841.89,L=48,R=547,CONTENT_BOTTOM=744;
   const pages=[]; let commands=[], y=0, pageNo=1;
   const navy='0.10 0.20 0.32', ink='0.13 0.17 0.22', muted='0.38 0.43 0.49', accent='0.90 0.43 0.12', white='1 1 1';
@@ -1109,7 +1109,7 @@ function createParScoreReportPdfBlob() {
   const rect=(x,top,width,height,color)=>commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
   const rule=(x1,top,x2,color='0.87 0.89 0.91',thickness=0.4)=>commands.push(color+' RG '+thickness+' w '+x1+' '+(H-top).toFixed(2)+' m '+x2+' '+(H-top).toFixed(2)+' l S');
   const footer=()=>{rule(L,773,R,'0.76 0.80 0.84',0.8);text('ELECTRONIC CRICKET TOOLKIT  |  DLS 6.0 PAR SCORE REPORT',L,783,7.5,'F2',muted);text('Generated locally from the current DLS calculation. Verify official decisions against the authorised DLS application.',L,797,7,'F1',muted);text('Page '+pageNo,510,783,7.5,'F1',muted);};
-  const finishPage=()=>{footer();pages.push(commands.join('\\n'));pageNo++;commands=[];};
+  const finishPage=()=>{footer();pages.push(commands.join('\n'));pageNo++;commands=[];};
   const newPage=()=>{if(commands.length)finishPage();y=48;};
   const ensure=height=>{if(y+height>CONTENT_BOTTOM)newPage();};
   const title=currentInput.matchName || 'Match par score report';
@@ -1138,10 +1138,10 @@ function createParScoreReportPdfBlob() {
   objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
   const refs=[];
-  pages.forEach((stream,index)=>{const pageId=5+index*2,contentId=pageId+1;refs.push(pageId+' 0 R');objs[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>';objs[contentId]='<< /Length '+stream.length+' >>\\nstream\\n'+stream+'\\nendstream';});
+  pages.forEach((stream,index)=>{const pageId=5+index*2,contentId=pageId+1;refs.push(pageId+' 0 R');objs[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>';objs[contentId]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';});
   objs[2]='<< /Type /Pages /Kids ['+refs.join(' ')+'] /Count '+pages.length+' >>';
-  let pdf='%PDF-1.4\\n';const offsets=[0];for(let id=1;id<objs.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\\n'+objs[id]+'\\nendobj\\n';}
-  const xref=pdf.length;pdf+='xref\\n0 '+objs.length+'\\n0000000000 65535 f \\n';for(let id=1;id<objs.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \\n';pdf+='trailer\\n<< /Size '+objs.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+  let pdf='%PDF-1.4\n';const offsets=[0];for(let id=1;id<objs.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\n'+objs[id]+'\nendobj\n';}
+  const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';for(let id=1;id<objs.length;id++)pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
 }
 $('createParScoreReport').addEventListener('click',()=>{
