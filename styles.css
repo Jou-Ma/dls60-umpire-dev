@@ -512,3 +512,13 @@
   padding-left:8px;
   padding-right:8px;
 }
+
+/* DLS report compact layout: actions first, status beneath, fields collapsed by default. */
+.report-actions.report-actions-top{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;margin:10px 0 12px}
+.report-actions-top .report-button-row{order:0}
+.report-actions-top #reportGateTag{order:1}
+.report-actions-top .report-availability{order:2}
+.report-fields{border:1px solid #e1e7ef;border-radius:10px;padding:10px 12px;background:#f9fbfd}
+.report-fields>summary{cursor:pointer;color:#36516f;font-size:12px;font-weight:750}
+.report-fields-content{padding-top:12px}
+.report-fields-content>.report-details{margin-top:10px}
