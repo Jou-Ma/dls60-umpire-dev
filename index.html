@@ -138,16 +138,16 @@
       </section>
 
       <section class="panel report-panel" aria-labelledby="reportHeading">
-        <div class="panel-heading">
+        <div class="panel-heading report-panel-heading">
           <div><div class="step-label">MATCH REPORT</div><h2 id="reportHeading">DLS MATCH REPORT</h2><p class="panel-hint">Generate the DLS report at any stage after calculating the match. The final score and remaining match details will be requested when you create the report. Wickets lost and overs at finish are optional.</p></div>
-        </div>
-        <div class="report-actions report-actions-top">
-          <div class="report-button-row">
-            <button id="createMatchReport" class="button button-primary" type="button" disabled>Download PDF</button>
-            <button id="shareMatchReport" class="button button-secondary" type="button" disabled>Share PDF</button>
+          <div class="report-actions report-actions-top">
+            <div class="report-button-row">
+              <button id="createMatchReport" class="button button-primary" type="button" disabled>Download PDF</button>
+              <button id="shareMatchReport" class="button button-secondary" type="button" disabled>Share PDF</button>
+            </div>
+            <span id="reportGateTag" class="tag">Calculate a match first</span>
+            <p id="reportAvailability" class="report-availability" aria-live="polite">Calculate a match to enable the report.</p>
           </div>
-          <span id="reportGateTag" class="tag">Calculate a match first</span>
-          <p id="reportAvailability" class="report-availability" aria-live="polite">Calculate a match to enable the report.</p>
         </div>
         <details class="report-fields">
           <summary>Show report fields</summary>
