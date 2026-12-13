@@ -629,3 +629,10 @@
 #matchForm.dev-form-compact .allocated-overs-field>span{font-size:10px;letter-spacing:.045em}
 #matchForm.dev-form-compact .allocated-overs-field>input{height:36px;min-height:36px;padding:6px 7px;font:inherit;font-size:12px;line-height:normal;box-sizing:border-box}
 #matchForm.dev-form-compact .penalty-award-row .field>input{height:36px;min-height:36px;padding:6px 7px;font:inherit;font-size:12px;line-height:normal;box-sizing:border-box}
+
+/* Tighten the transition from first- to second-innings controls on mobile. */
+@media(max-width:700px){
+  #matchForm.dev-form-compact>section:nth-of-type(2)>.event-table-note{margin-bottom:4px}
+  #matchForm.dev-form-compact>section:nth-of-type(2){padding-bottom:4px}
+  #matchForm.dev-form-compact>section:nth-of-type(3){padding-top:4px}
+}
