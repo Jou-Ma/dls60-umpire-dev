@@ -617,5 +617,6 @@
   border-radius:7px;
   font-size:12px;
 }
+#matchForm.dev-form-compact .allocated-overs-field{gap:9px}
 #matchForm.dev-form-compact .allocated-overs-field>span{font-size:10px;letter-spacing:.045em}
 #matchForm.dev-form-compact .allocated-overs-field>input{min-height:38px;padding:7px 9px;font-size:12px}
