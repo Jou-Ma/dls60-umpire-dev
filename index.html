@@ -36,9 +36,9 @@
     <section class="app-tab-panel active" id="tab-dls" role="tabpanel" aria-labelledby="tab-button-dls">
 
     <div class="match-file-toolbar">
-      <label class="button button-secondary file-button"><span aria-hidden="true">↥</span> Load Match from File<input id="importScenario" type="file" accept="application/json,.json" hidden></label>
-      <input id="exportFilename" class="export-filename" type="text" aria-label="Export filename" placeholder="Match filename" autocomplete="off" spellcheck="false">
-      <button id="exportScenario" class="button button-secondary" type="button" disabled>Export Match Data (JSON)</button>
+      <label class="button button-secondary file-button" hidden><span aria-hidden="true">↥</span> Load Match from File<input id="importScenario" type="file" accept="application/json,.json" hidden></label>
+      <input id="exportFilename" class="export-filename" type="text" aria-label="Export filename" placeholder="Match filename" autocomplete="off" spellcheck="false" hidden>
+      <button id="exportScenario" class="button button-secondary" type="button" disabled hidden>Export Match Data (JSON)</button>
       <span id="saveMessage" class="save-message" role="status" aria-live="polite"></span>
     </div>
 
@@ -121,8 +121,8 @@
       <div class="result-grid">
       </div>
       <div class="resource-summary report-launch-actions" id="resourceSummary">
-        <button id="createOverByOverReport" class="button button-outline" type="button" disabled>Over-by-over</button>
-        <button id="createBallByBallReport" class="button button-outline" type="button" disabled>Ball-by-ball</button>
+        <button id="createOverByOverReport" class="button button-primary" type="button" disabled>Over-by-over</button>
+        <button id="createBallByBallReport" class="button button-primary" type="button" disabled>Ball-by-ball</button>
         <button id="createMatchReport" class="button button-primary" type="button" disabled>DLS Match Report</button>
       </div>
 
