@@ -580,6 +580,16 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   }
   updateReportAvailability();
   $('calculatedSecondOvers').textContent = result.finalSecondOvers;
+  const furtherRunsBox = $('furtherRunsBox');
+  const latestSecondInterruption = input.secondEvents?.[input.secondEvents.length - 1];
+  const furtherOvers = result.ballRows?.[0]?.oversRemaining;
+  const furtherRuns = latestSecondInterruption
+    ? Math.max(0, Number(result.target) - Number(latestSecondInterruption.scoreAtEvent))
+    : null;
+  const hasFurtherPlay = !!latestSecondInterruption && !!furtherOvers && furtherOvers !== '0.0' && Number.isFinite(furtherRuns);
+  furtherRunsBox.classList.toggle('hidden', !hasFurtherPlay);
+  $('furtherRunsValue').textContent = hasFurtherPlay ? String(furtherRuns) : '—';
+  $('furtherRunsOvers').textContent = hasFurtherPlay ? `In ${furtherOvers} overs` : 'In — overs';
   $('resourceSummary').replaceChildren();
   const chips = [
     `First-innings overs lost: ${prettyOvers(result.firstResourcesLost)}`,
@@ -643,6 +653,9 @@ function clearOutput() {
   currentResult = null;
   $('exportScenario').disabled = true;
   $('calculatedSecondOvers').textContent = '—';
+  $('furtherRunsBox')?.classList.add('hidden');
+  $('furtherRunsValue').textContent = '—';
+  $('furtherRunsOvers').textContent = 'In — overs';
   $('results').classList.add('hidden');
   $('saveMessage').textContent = '';
   updateReportAvailability();
