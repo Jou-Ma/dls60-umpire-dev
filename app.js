@@ -1176,8 +1176,9 @@ function promptParScoreReportDetails() {
     window.alert('All four details are required to create the Par Score Reference report.');
     return null;
   }
-  const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(details.matchDate) ? new Date(details.matchDate+'T12:00:00') : null;
-  if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toLocaleDateString('en-CA') !== details.matchDate) {
+  const dateParts = details.matchDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const parsedDate = dateParts ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2])-1, Number(dateParts[3]))) : null;
+  if (!parsedDate || parsedDate.getUTCFullYear() !== Number(dateParts[1]) || parsedDate.getUTCMonth() !== Number(dateParts[2])-1 || parsedDate.getUTCDate() !== Number(dateParts[3])) {
     window.alert('Enter a valid match date in YYYY-MM-DD format.');
     return null;
   }
