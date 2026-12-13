@@ -326,6 +326,10 @@
 #matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation>.field,
 #matchForm.dev-form-compact>section:nth-of-type(3)>.penalty-award-row>.field{width:100%;min-width:0}
 
+@media(max-width:700px){
+  #matchForm.dev-form-compact>section:nth-of-type(3)>.second-overs-allocation{margin-bottom:8px}
+}
+
 
 /* Development: interruption events use one shared table header per innings. */
 .event-table-wrap{width:100%;overflow-x:auto;border:1px solid #e1e7ef;border-radius:10px;background:#fff}
