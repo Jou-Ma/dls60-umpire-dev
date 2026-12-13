@@ -644,6 +644,9 @@ function renderTable(type) {
   }
   tbody.appendChild(fragment);
   $('exportCsv').dataset.table = type;
+  $('createParScoreReport').textContent = type === 'overs'
+    ? 'Create Over-by-over Report'
+    : 'Create Ball-by-ball Report';
 }
 
 document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => renderTable(tab.dataset.table)));
@@ -1094,8 +1097,9 @@ function createReportPdfBlob() {
   pdf += 'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return new Blob([new TextEncoder().encode(pdf)], {type:'application/pdf'});
 }
-function createParScoreReportPdfBlob() {
+function createParScoreReportPdfBlob(tableType = activeTable) {
   if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
+  if (tableType !== 'overs' && tableType !== 'balls') throw new Error('Select a par-score table first.');
   const safe = value => String(value ?? '').normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[–—]/g, '-')
     .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
@@ -1131,8 +1135,12 @@ function createParScoreReportPdfBlob() {
       rule(L,y+19,R);y+=19;
     });
   };
-  drawTable('Over-by-over par score report',currentResult.overRows||[],true);
-  drawTable('Ball-by-ball par score report',currentResult.ballRows||[],false);
+  const isOverByOver = tableType === 'overs';
+  drawTable(
+    isOverByOver ? 'Over-by-over par score report' : 'Ball-by-ball par score report',
+    isOverByOver ? (currentResult.overRows||[]) : (currentResult.ballRows||[]),
+    isOverByOver
+  );
   finishPage();
   const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
   objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
@@ -1145,8 +1153,13 @@ function createParScoreReportPdfBlob() {
   return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
 }
 $('createParScoreReport').addEventListener('click',()=>{
-  try{const blob=createParScoreReportPdfBlob();downloadBlob(safeFilename(currentInput?.matchName)+'-over-by-over-ball-by-ball-report.pdf',blob,'application/pdf');$('tableMeta').textContent='Over-by-over / Ball-by-ball PDF report generated. Check your downloads.';}
-  catch(error){$('tableMeta').textContent=error?.message||'Could not create the par-score report.';}
+  try{
+    const type = activeTable === 'balls' ? 'balls' : 'overs';
+    const label = type === 'balls' ? 'ball-by-ball' : 'over-by-over';
+    const blob = createParScoreReportPdfBlob(type);
+    downloadBlob(safeFilename(currentInput?.matchName)+'-'+label+'-par-score-report.pdf',blob,'application/pdf');
+    $('tableMeta').textContent = (type === 'balls' ? 'Ball-by-ball' : 'Over-by-over')+' PDF report generated. Check your downloads.';
+  } catch(error){$('tableMeta').textContent=error?.message||'Could not create the par-score report.';}
 });
 
 $('createMatchReport').addEventListener('click',()=>{
