@@ -925,6 +925,12 @@ function createReportPdfBlob() {
   const text = (value, x, top, size=10, font='F1', color=ink) => {
     commands.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+(H-top-size).toFixed(2)+' Tm ('+esc(value)+') Tj ET');
   };
+  const centeredText = (value, centerX, top, size=10, font='F1', color=ink) => {
+    const str = safe(value);
+    const widthFactor = ch => 'ilI.,:;!|'.includes(ch) ? 0.22 : 'MW@%'.includes(ch) ? 0.85 : 'frt()[]'.includes(ch) ? 0.32 : 0.52;
+    const width = [...str].reduce((sum,ch)=>sum+widthFactor(ch),0)*size;
+    text(value, centerX-width/2, top, size, font, color);
+  };
   const rect = (x, top, width, height, color) => {
     commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
   };
@@ -1060,7 +1066,7 @@ function createReportPdfBlob() {
   const ballHeaders = ['OVERS','LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
   const drawBallHeader = () => {
     rect(L, y, R-L, 20, navy);
-    ballHeaders.forEach((label, index) => text(label, ballCols[index], y+6, 6.3, 'F2', white));
+    ballHeaders.forEach((label, index) => centeredText(label, ballCols[index]+19, y+6, 6.3, 'F2', white));
     y += 20;
   };
   drawBallHeader();
@@ -1071,7 +1077,7 @@ function createReportPdfBlob() {
     if (index % 2 === 0) rect(L, y, R-L, 19, '0.96 0.97 0.98');
     const values = [row.oversBowled, row.oversRemaining, ...(Array.isArray(row.par) ? row.par : [])];
     values.slice(0, 12).forEach((value, colIndex) => {
-      text(value == null ? '--' : String(value), ballCols[colIndex], y+5.5, 6.5, 'F1', ink);
+      centeredText(value == null ? '--' : String(value), ballCols[colIndex]+19, y+5.5, 6.5, 'F1', ink);
     });
     rule(L, y+19, R, '0.87 0.89 0.91', 0.4);
     y += 19;
@@ -1112,6 +1118,12 @@ function createParScoreReportPdfBlob(tableType = activeTable) {
   const pages=[]; let commands=[], y=0, pageNo=1;
   const navy='0.10 0.20 0.32', ink='0.13 0.17 0.22', muted='0.38 0.43 0.49', accent='0.90 0.43 0.12', white='1 1 1';
   const text=(value,x,top,size=9,font='F1',color=ink)=>commands.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+(H-top-size).toFixed(2)+' Tm ('+esc(value)+') Tj ET');
+  const centeredText=(value,centerX,top,size=9,font='F1',color=ink)=>{
+    const str=safe(value);
+    const widthFactor=ch=>'ilI.,:;!|'.includes(ch)?0.22:'MW@%'.includes(ch)?0.85:'frt()[]'.includes(ch)?0.32:0.52;
+    const width=[...str].reduce((sum,ch)=>sum+widthFactor(ch),0)*size;
+    text(value,centerX-width/2,top,size,font,color);
+  };
   const rect=(x,top,width,height,color)=>commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
   const rule=(x1,top,x2,color='0.87 0.89 0.91',thickness=0.4)=>commands.push(color+' RG '+thickness+' w '+x1+' '+(H-top).toFixed(2)+' m '+x2+' '+(H-top).toFixed(2)+' l S');
   const footer=()=>{rule(L,773,R,'0.76 0.80 0.84',0.8);text('ELECTRONIC CRICKET TOOLKIT  |  DLS 6.0 PAR SCORE REPORT',L,783,7.5,'F2',muted);text('Generated locally from the current DLS calculation. Verify official decisions against the authorised DLS application.',L,797,7,'F1',muted);text('Page '+pageNo,510,783,7.5,'F1',muted);};
@@ -1130,13 +1142,13 @@ function createParScoreReportPdfBlob(tableType = activeTable) {
     text('PAR SCORE REFERENCES · '+rows.length+' POSITIONS · PAR FOR 0–9 WICKETS',L,y,7.5,'F1',muted);y+=16;
     const colX=[L+5,L+47,L+87,L+126,L+165,L+204,L+243,L+282,L+321,L+360,L+399,L+438];
     const headers=[overMode?'OVERS':'OVER.BALL','LEFT','0 WKTS','1 WKTS','2 WKTS','3 WKTS','4 WKTS','5 WKTS','6 WKTS','7 WKTS','8 WKTS','9 WKTS'];
-    const drawHeader=()=>{rect(L,y,R-L,21,navy);headers.forEach((v,i)=>text(v,colX[i],y+6,6.5,'F2',white));y+=21;};
+    const drawHeader=()=>{rect(L,y,R-L,21,navy);headers.forEach((v,i)=>centeredText(v,colX[i]+19,y+6,6.5,'F2',white));y+=21;};
     drawHeader();
     rows.forEach((row,index)=>{
       const before=pageNo;ensure(19);if(pageNo!==before)drawHeader();
       if(index%2===0)rect(L,y,R-L,19,'0.96 0.97 0.98');
       const values=[row.oversBowled,row.oversRemaining,...(Array.isArray(row.par)?row.par:[])];
-      values.slice(0,12).forEach((v,i)=>text(v==null?'--':String(v),colX[i],y+5.5,6.5,'F1',ink));
+      values.slice(0,12).forEach((v,i)=>centeredText(v==null?'--':String(v),colX[i]+19,y+5.5,6.5,'F1',ink));
       rule(L,y+19,R);y+=19;
     });
   };
