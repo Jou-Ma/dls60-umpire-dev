@@ -624,7 +624,7 @@ function renderTable(type) {
   thead.replaceChildren();
   tbody.replaceChildren();
   const headRow = document.createElement('tr');
-  for (const label of [type === 'overs' ? 'Overs bowled' : 'Overs / balls bowled', 'Overs remaining', ...Array.from({ length: 10 }, (_, i) => `${i} wkts`)]) {
+  for (const label of [type === 'overs' ? 'OVERS BOWLED' : 'OVERS / BALLS BOWLED', 'OVERS REMAINING', ...Array.from({ length: 10 }, (_, i) => `${i} WKTS`)]) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = label;
@@ -1092,7 +1092,7 @@ $('exportScenario').addEventListener('click', () => {
 $('exportCsv').addEventListener('click', () => {
   if (!currentResult) return;
   const rows = $('exportCsv').dataset.table === 'balls' ? currentResult.ballRows : currentResult.overRows;
-  const header = ['Overs bowled', 'Overs remaining', ...Array.from({ length: 10 }, (_, i) => `${i} wickets`)];
+  const header = ['OVERS BOWLED', 'OVERS REMAINING', ...Array.from({ length: 10 }, (_, i) => `${i} WICKETS`)];
   const lines = [header, ...rows.map(row => [row.oversBowled, row.oversRemaining, ...row.par])]
     .map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(','));
   downloadBlob(`${safeFilename(currentInput?.matchName)}-${$('exportCsv').dataset.table}-par-scores.csv`, lines.join('\r\n'), 'text/csv;charset=utf-8');
