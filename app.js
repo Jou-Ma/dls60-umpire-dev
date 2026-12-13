@@ -1014,10 +1014,10 @@ function createReportPdfBlob() {
   paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
 
   section('First innings - '+team1);
-  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+formatOvers(currentInput.firstOvers), 'Overs available: '+prettyOvers(currentResult.firstRemainingOvers));
+  scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+prettyOvers(currentResult.firstRemainingOvers), 'Overs available at start: '+formatOvers(currentInput.firstOvers));
 
   section('Second innings - '+team2);
-  scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available: '+secondOvers);
+  scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available at start: '+formatOvers(currentInput.secondOvers));
   paragraph('Penalty runs awarded to '+team1+' while '+team2+' batted: '+penaltyRuns, {size:9,color:muted,gap:compactSingleInterruption?2:4});
 
   eventTable('First-innings interruption record', firstEvents);
