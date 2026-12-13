@@ -731,9 +731,8 @@ function updateReportAvailability() {
   const button = $('createMatchReport');
   const shareButton = $('shareMatchReport');
   if (!button) return;
-  const readiness = getReportReadiness();
-  // The report button opens the prompts that collect the final score and metadata.
-  // Enable it after calculation; validate the prompted values before generating.
+  // The report prompts collect the final score and remaining details.
+  // A successful match calculation is therefore sufficient to make the report ready.
   button.disabled = !currentResult;
   const parReportButton = $('createParScoreReport');
   if (parReportButton) parReportButton.disabled = !currentResult;
@@ -742,26 +741,11 @@ function updateReportAvailability() {
   const status = $('reportAvailability');
   if (!currentResult) {
     tag.textContent = 'Calculate a match first';
-  } else if (!readiness.eligible) {
-    const tagLabels = {
-      'missing-score': 'Final score required',
-      'invalid-score': 'Invalid final score',
-      'invalid-wickets': 'Invalid wicket total',
-      'invalid-overs': 'Invalid finish overs',
-      'score-before-event': 'Score details inconsistent',
-      'wickets-before-event': 'Wicket details inconsistent',
-      'overs-before-event': 'Overs details inconsistent',
-      'overs-over-allocation': 'Overs exceed allocation'
-    };
-    tag.textContent = tagLabels[readiness.code] || 'Report details required';
-  } else if (readiness.code === 'no-result') {
-    tag.textContent = 'No Result · report ready';
-  } else if (readiness.code === 'target-achieved') {
-    tag.textContent = 'Target achieved · report ready';
-  } else {
-    tag.textContent = 'Report ready';
+    status.textContent = 'Calculate a match to enable the report.';
+    return;
   }
-  status.textContent = readiness.message;
+  tag.textContent = 'Report ready';
+  status.textContent = 'Final score and match details will be requested when you generate the report.';
 }
 
 $('secondFinalRuns').addEventListener('input', updateReportAvailability);
