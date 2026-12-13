@@ -1210,15 +1210,97 @@ $('createParScoreReport').addEventListener('click',()=>{
   } catch(error){$('tableMeta').textContent=error?.message||'Could not create the par-score report.';}
 });
 
+function promptDlsReportDetails() {
+  const localDate = () => {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  };
+  const ask = (label, existing = '', hint = '') => window.prompt(label, existing || hint);
+  const first = ask('1. Team batting first', $('reportFirstTeam').value.trim());
+  if (first === null) return false;
+  const second = ask('2. Team batting second', $('reportSecondTeam').value.trim());
+  if (second === null) return false;
+  const matchDate = ask('3. Match date (YYYY-MM-DD)', $('reportDate').value || localDate());
+  if (matchDate === null) return false;
+  const capturedBy = ask('4. Captured by', $('reportCapturerFullName').value.trim());
+  if (capturedBy === null) return false;
+  const competition = ask('5. Competition (leave blank for none)', $('reportCompetition').value.trim());
+  if (competition === null) return false;
+  const venue = ask('6. Venue (leave blank for none)', $('reportVenue').value.trim());
+  if (venue === null) return false;
+  const finalRuns = ask("7. Chasing team's final score", $('secondFinalRuns').value.trim());
+  if (finalRuns === null) return false;
+  const finalWickets = ask("8. Chasing team's wickets lost (leave blank if not recorded)", $('secondFinalWickets').value.trim());
+  if (finalWickets === null) return false;
+  const finalOvers = ask("9. Chasing team's overs at finish (cricket notation, e.g. 18.4; leave blank if not recorded)", $('secondFinalOvers').value.trim());
+  if (finalOvers === null) return false;
+
+  const dateParts = matchDate.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const parsedDate = dateParts ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2])-1, Number(dateParts[3]))) : null;
+  if (!first.trim() || !second.trim() || !capturedBy.trim()) {
+    window.alert('Team batting first, team batting second and Captured by are required.');
+    return false;
+  }
+  if (!parsedDate || parsedDate.getUTCFullYear() !== Number(dateParts[1]) || parsedDate.getUTCMonth() !== Number(dateParts[2])-1 || parsedDate.getUTCDate() !== Number(dateParts[3])) {
+    window.alert('Enter a valid match date in YYYY-MM-DD format.');
+    return false;
+  }
+
+  $('reportFirstTeam').value = first.trim();
+  $('reportSecondTeam').value = second.trim();
+  $('reportDate').value = matchDate.trim();
+  $('reportCapturerFullName').value = capturedBy.trim();
+  $('reportCompetition').value = competition.trim();
+  $('reportVenue').value = venue.trim();
+  $('secondFinalRuns').value = finalRuns.trim();
+  $('secondFinalWickets').value = finalWickets.trim();
+  $('secondFinalOvers').value = finalOvers.trim();
+  $('matchName').value = first.trim() + ' vs ' + second.trim();
+  currentInput = {
+    ...currentInput,
+    matchName: $('matchName').value,
+    firstTeam: first.trim(),
+    secondTeam: second.trim(),
+    reportDate: matchDate.trim(),
+    capturedBy: capturedBy.trim(),
+    capturerFullName: capturedBy.trim(),
+    competition: competition.trim(),
+    venue: venue.trim()
+  };
+  updateReportAvailability();
+  const readiness = getReportReadiness();
+  if (!readiness.eligible) {
+    window.alert(readiness.message);
+    return false;
+  }
+  return true;
+}
+
 $('createMatchReport').addEventListener('click',()=>{
-  try{const blob=createReportPdfBlob();downloadBlob(safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',blob,'application/pdf');$('reportAvailability').textContent='PDF report generated. Check your downloads.';}
-  catch(error){$('reportAvailability').textContent=error?.message||'Could not create the PDF match report.';}
+  try {
+    if (!promptDlsReportDetails()) return;
+    const blob = createReportPdfBlob();
+    downloadBlob(safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',blob,'application/pdf');
+    $('reportAvailability').textContent='PDF report generated. Check your downloads.';
+  } catch(error) {
+    $('reportAvailability').textContent=error?.message||'Could not create the PDF match report.';
+  }
 });
 $('shareMatchReport').addEventListener('click',async()=>{
-  try{const blob=createReportPdfBlob(),file=new File([blob],safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',{type:'application/pdf'});
-    if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function'||!navigator.canShare({files:[file]})){downloadBlob(file.name,blob,'application/pdf');$('reportAvailability').textContent='File sharing is not supported here. The PDF was downloaded instead.';return;}
-    await navigator.share({files:[file],title:'DLS match report',text:'Electronic Cricket Toolkit - DLS match report'});$('reportAvailability').textContent='PDF report shared.';
-  }catch(error){if(error?.name==='AbortError'){$('reportAvailability').textContent='Sharing cancelled.';return;}$('reportAvailability').textContent=error?.message||'Could not share the PDF match report.';}
+  try {
+    if (!promptDlsReportDetails()) return;
+    const blob=createReportPdfBlob(),file=new File([blob],safeFilename(currentInput?.matchName)+'-dls-match-report.pdf',{type:'application/pdf'});
+    if(typeof navigator.share!=='function'||typeof navigator.canShare!=='function'||!navigator.canShare({files:[file]})){
+      downloadBlob(file.name,blob,'application/pdf');
+      $('reportAvailability').textContent='File sharing is not supported here. The PDF was downloaded instead.';
+      return;
+    }
+    await navigator.share({files:[file],title:'DLS match report',text:'Electronic Cricket Toolkit - DLS match report'});
+    $('reportAvailability').textContent='PDF report shared.';
+  } catch(error) {
+    if(error?.name==='AbortError'){$('reportAvailability').textContent='Sharing cancelled.';return;}
+    $('reportAvailability').textContent=error?.message||'Could not share the PDF match report.';
+  }
 });
 
 $('exportScenario').addEventListener('click', () => {
