@@ -1176,8 +1176,9 @@ function promptParScoreReportDetails() {
     window.alert('All four details are required to create the Par Score Reference report.');
     return null;
   }
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(details.matchDate) || Number.isNaN(Date.parse(details.matchDate))) {
-    window.alert('Enter the match date in YYYY-MM-DD format.');
+  const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(details.matchDate) ? new Date(details.matchDate+'T12:00:00') : null;
+  if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toLocaleDateString('en-CA') !== details.matchDate) {
+    window.alert('Enter a valid match date in YYYY-MM-DD format.');
     return null;
   }
   $('reportFirstTeam').value = details.first;
