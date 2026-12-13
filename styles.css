@@ -602,7 +602,7 @@
 .allocated-overs-field>span{
   min-height:34px;
   display:flex;
-  align-items:center;
+  align-items:flex-end;
   color:#435570;
   font-size:10px;
   font-weight:800;
