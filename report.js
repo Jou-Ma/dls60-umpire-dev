@@ -4,6 +4,14 @@ import { parseOvers, oversToBalls, ballsToOvers } from './engine.js';
  * overs have been faced following a second-innings interruption. With no
  * second-innings interruption, the normal live position remains eligible.
  */
+export function hasFurtherRunsRequired({ secondEvent = null, furtherOvers = null, furtherRuns = null } = {}) {
+  return !!secondEvent
+    && !!furtherOvers
+    && furtherOvers !== '0.0'
+    && Number.isFinite(Number(furtherRuns))
+    && Number(furtherRuns) > 0;
+}
+
 export function canDisplayCurrentDlsPosition({ secondEvents = [], minOversPerSide = null } = {}) {
   const events = Array.isArray(secondEvents) ? secondEvents : [];
   if (!events.length) return true;
@@ -242,12 +250,27 @@ export function describeReportOutcome({
   chasingTeam = 'Team B',
   defendingTeam = 'Team A',
   secondEvents = [],
+  finalOvers = null,
   reportOutcome = null
 }) {
   const effectiveResult = reportOutcome ? { ...result, noResult: reportOutcome.noResult } : result;
-  const terminalSecondEvent = Array.isArray(secondEvents) ? [...secondEvents].reverse().find(event => event.allRemainingLost) : null;
-  const interruptionOutcome = terminalSecondEvent
-    ? describeInterruptionOutcome({ result: effectiveResult, secondEvents: [terminalSecondEvent], chasingTeam, defendingTeam })
+  const latestSecondEvent = Array.isArray(secondEvents) ? secondEvents[secondEvents.length - 1] : null;
+  let finalAtLatestInterruption = false;
+  if (latestSecondEvent) {
+    finalAtLatestInterruption = !!latestSecondEvent.allRemainingLost;
+    if (!finalAtLatestInterruption
+        && latestSecondEvent.scoreAtEvent != null
+        && Number(latestSecondEvent.scoreAtEvent) === Number(finalRuns)
+        && (wicketsLost == null || Number(latestSecondEvent.wickets) === Number(wicketsLost))) {
+      // A numeric overs loss can still end the match immediately when the
+      // chasing side has already reached the target at the stoppage. If the
+      // report records a later finish time, play resumed and this is not terminal.
+      finalAtLatestInterruption = finalOvers == null
+        || oversToBalls(Number(finalOvers)) === oversToBalls(Number(latestSecondEvent.oversBowled));
+    }
+  }
+  const interruptionOutcome = finalAtLatestInterruption
+    ? describeInterruptionOutcome({ result: effectiveResult, secondEvents: [latestSecondEvent], chasingTeam, defendingTeam })
     : '';
   const score = `${finalRuns}${wicketsLost == null ? '' : `/${wicketsLost}`}`;
 
