@@ -1933,10 +1933,9 @@ function activateAppTab(name, moveFocus = false) {
   const dlsPanel = document.getElementById('tab-dls');
   if (dlsPanel && activeButton) dlsPanel.setAttribute('aria-labelledby', activeButton.id);
   const matchForm = document.getElementById('matchForm');
-  // The DLS form defaults to compact mode; its own button switches presentation.
-  if (matchForm && name !== 'dls') matchForm.classList.remove('dev-form-compact');
-  const results = document.getElementById('results');
-  if (results && name !== 'dls') results.classList.remove('dev-results-compact');
+  // Always restore the condensed DLS presentation whenever the DLS 6.0 tab is selected.
+  // Other application tabs use their normal expanded layout.
+  setFormMode(name === 'dls');
 }
 const formModeButton = document.getElementById('formModeButton');
 const matchFormElement = document.getElementById('matchForm');
