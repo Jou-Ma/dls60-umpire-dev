@@ -707,7 +707,9 @@ function getReportReadiness() {
     finalRunsRaw: $('secondFinalRuns').value,
     wicketsRaw: $('secondFinalWickets').value,
     oversRaw: $('secondFinalOvers').value,
-    secondEvents: currentInput?.secondEvents || []
+    secondEvents: currentInput?.secondEvents || [],
+    firstEvents: currentInput?.firstEvents || [],
+    minOversPerSide: currentInput?.minOversPerSide ?? currentResult?.minOversPerSide
   });
 }
 
@@ -762,7 +764,7 @@ function createReportHtml() {
     ? new Date(`${dateValue}T12:00:00`).toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' })
     : new Date().toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' });
   const capturedBy = $('reportCapturerFullName').value.trim();
-  const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [] });
+  const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [], reportOutcome: readiness.reportOutcome });
   const matchTitle = currentInput.matchName || `${team1} vs ${team2}`;
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
@@ -880,7 +882,8 @@ function createReportPdfBlob() {
   const penaltyRuns = Number(currentInput.penaltyRuns || 0);
   const resultText = describeReportOutcome({
     result: currentResult, finalRuns: ready.finalRuns, wicketsLost: ready.wicketsLost,
-    chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || []
+    chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [],
+    reportOutcome: ready.reportOutcome
   });
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
