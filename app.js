@@ -1371,7 +1371,7 @@ function createTestReportPdfBlob() {
   paragraph(team2+' - '+readiness.finalRuns+wicketsText+' - '+secondOversAtFinish+' overs',{font:'F2',size:10,gap:2});
   eventLines('Second-Innings Interruptions',secondEvents,false);
   section('Target and Innings Status');
-  detail('Target',target+' runs in '+targetOvers+' overs);
+  detail('Target',target+' runs in '+targetOvers+' overs');
   detail('Innings status',status);
   section('Result');
   paragraph(resultText,{font:'F2',size:13,color:navy,leading:18,gap:5});
