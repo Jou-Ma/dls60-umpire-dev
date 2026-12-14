@@ -1286,7 +1286,7 @@ function createTestReportHtml() {
     : formatOvers(readiness.finalOvers);
   const firstInterruptionLines = firstEvents.map(event =>
     '<p class="event-line">Score at interruption: ' + escapeHtml(event.scoreAtEvent ?? '—') + '/' + escapeHtml(event.wickets ?? '—') +
-    ' after ' + escapeHtml(formatOvers(event.oversBowled)) + ' overs; ' + escapeHtml(formatOvers(event.oversLost)) + ' overs lost.</p>'
+    ' after ' + escapeHtml(formatOvers(event.oversBowled)) + ' overs; ' + escapeHtml(event.allRemainingLost ? 'all remaining' : formatOvers(event.oversLost)) + ' overs lost.</p>'
   ).join('') || '<p class="event-line muted">No first-innings interruptions recorded.</p>';
   const secondInterruptionLines = secondEvents.map(event =>
     '<p class="event-line">Score at interruption: ' + escapeHtml(event.scoreAtEvent ?? '—') + '/' + escapeHtml(event.wickets ?? '—') +
