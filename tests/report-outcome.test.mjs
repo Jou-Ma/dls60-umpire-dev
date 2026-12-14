@@ -91,3 +91,21 @@ test('first-innings minimum is checked using the decimal overs value returned by
   });
   assert.equal(outcome.code, 'no-result');
 });
+
+test('all-remaining-overs-lost stoppage at or above DLS par is a result before minimum overs', () => {
+  const outcome = determineReportOutcome({
+    result: { ...t20, ballRows: [{ par: [25, 25, 25, 25, 25, 25, 25, 25, 25, 25] }] },
+    finalRuns: 20, wicketsLost: 2, finalOvers: 2,
+    secondEvents: [{ allRemainingLost: true, scoreAtEvent: 25, wickets: 2 }]
+  });
+  assert.equal(outcome.code, 'interruption-result');
+});
+
+test('all-remaining-overs-lost stoppage below DLS par remains No Result before minimum overs', () => {
+  const outcome = determineReportOutcome({
+    result: { ...t20, ballRows: [{ par: [25, 25, 25, 25, 25, 25, 25, 25, 25, 25] }] },
+    finalRuns: 20, wicketsLost: 2, finalOvers: 2,
+    secondEvents: [{ allRemainingLost: true, scoreAtEvent: 24, wickets: 2 }]
+  });
+  assert.equal(outcome.code, 'no-result');
+});
