@@ -10,17 +10,17 @@ test('0.0 overs, no target and not all out is No Result', () => {
 });
 
 test('winning target reached before minimum overs is a result', () => {
-  const outcome = determineReportOutcome({ result: t20, finalRuns: 26, wicketsLost: 0, finalOvers: 1.2 });
+  const outcome = determineReportOutcome({ result: t20, finalRuns: 26, wicketsLost: 0, finalOvers: 1 + 2 / 6 });
   assert.equal(outcome.code, 'target-achieved');
 });
 
 test('all out before minimum overs is a result', () => {
-  const outcome = determineReportOutcome({ result: t20, finalRuns: 12, wicketsLost: 10, finalOvers: 3.4 });
+  const outcome = determineReportOutcome({ result: t20, finalRuns: 12, wicketsLost: 10, finalOvers: 3 + 4 / 6 });
   assert.equal(outcome.code, 'all-out');
 });
 
 test('nine wickets down before minimum overs is not all out', () => {
-  const outcome = determineReportOutcome({ result: t20, finalRuns: 12, wicketsLost: 9, finalOvers: 4.5 });
+  const outcome = determineReportOutcome({ result: t20, finalRuns: 12, wicketsLost: 9, finalOvers: 4 + 5 / 6 });
   assert.equal(outcome.code, 'no-result');
 });
 
@@ -71,7 +71,7 @@ test('first innings below minimum remains No Result even if the chase reaches ta
 test('ODI minimum is 20 overs, not a hard-coded T20 minimum', () => {
   const outcome = determineReportOutcome({
     result: { ...t20, minOversPerSide: 20, firstRemainingOvers: '50.0' },
-    finalRuns: 100, wicketsLost: 2, finalOvers: 19.5
+    finalRuns: 100, wicketsLost: 2, finalOvers: 19 + 5 / 6
   });
   assert.equal(outcome.code, 'no-result');
 });
@@ -82,4 +82,12 @@ test('custom match minimum is respected', () => {
     finalRuns: 100, wicketsLost: 2, finalOvers: 10.0
   });
   assert.equal(outcome.code, 'target-not-achieved');
+});
+
+test('first-innings minimum is checked using the decimal overs value returned by the engine', () => {
+  const outcome = determineReportOutcome({
+    result: { ...t20, minOversPerSide: 20, firstRemainingOvers: 19 + 5 / 6 },
+    finalRuns: 100, wicketsLost: 2, finalOvers: 20
+  });
+  assert.equal(outcome.code, 'no-result');
 });
