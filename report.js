@@ -27,7 +27,7 @@ export function determineReportOutcome({
   try {
     firstBallsFaced = terminalFirstEvent
       ? oversToBalls(Number(terminalFirstEvent.oversBowled))
-      : oversToBalls(parseOvers(String(result.firstRemainingOvers ?? '0'), 'First-innings overs faced'));
+      : oversToBalls(Number(result.firstRemainingOvers ?? 0));
   } catch {
     return { code: 'no-result', noResult: true, reason: 'the first-innings overs faced could not be established' };
   }
