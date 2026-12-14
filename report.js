@@ -273,13 +273,22 @@ export function describeReportOutcome({
     ? describeInterruptionOutcome({ result: effectiveResult, secondEvents: [latestSecondEvent], chasingTeam, defendingTeam })
     : '';
   const score = `${finalRuns}${wicketsLost == null ? '' : `/${wicketsLost}`}`;
+  const stoppageWickets = Number(latestSecondEvent?.wickets ?? wicketsLost);
+  const stoppagePar = stoppageWickets >= 10
+    ? Number(result.target) - 1
+    : Number(result.ballRows?.[0]?.par?.[stoppageWickets]);
+  // When the match ends at an interruption, report the par score at that
+  // exact stoppage as the target. A revised target applies only if play resumes.
+  const reportTarget = finalAtLatestInterruption && Number.isFinite(stoppagePar)
+    ? stoppagePar
+    : result.target;
 
   if (effectiveResult.noResult) {
-    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · No Result.`;
+    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · No Result.`;
   }
 
   if (interruptionOutcome && !interruptionOutcome.includes(' need ')) {
-    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${interruptionOutcome}.`;
+    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · ${interruptionOutcome}.`;
   }
 
   if (finalRuns >= result.target) {
