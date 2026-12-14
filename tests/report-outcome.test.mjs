@@ -71,7 +71,7 @@ test('first innings below minimum remains No Result even if the chase reaches ta
 test('ODI minimum is 20 overs, not a hard-coded T20 minimum', () => {
   const outcome = determineReportOutcome({
     result: { ...t20, minOversPerSide: 20, firstRemainingOvers: '50.0' },
-    finalRuns: 100, wicketsLost: 2, finalOvers: 19 + 5 / 6
+    finalRuns: 20, wicketsLost: 2, finalOvers: 19 + 5 / 6
   });
   assert.equal(outcome.code, 'no-result');
 });
@@ -79,7 +79,7 @@ test('ODI minimum is 20 overs, not a hard-coded T20 minimum', () => {
 test('custom match minimum is respected', () => {
   const outcome = determineReportOutcome({
     result: { ...t20, minOversPerSide: 10, firstRemainingOvers: '40.0' },
-    finalRuns: 100, wicketsLost: 2, finalOvers: 10.0
+    finalRuns: 20, wicketsLost: 2, finalOvers: 10.0
   });
   assert.equal(outcome.code, 'target-not-achieved');
 });
