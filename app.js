@@ -1341,10 +1341,12 @@ function createTestReportHtml() {
 $('createTestReport').addEventListener('click', () => {
   let preview = null;
   try {
+    // Collect details before opening the preview tab. Opening a tab first can
+    // move focus away and cause browsers to suppress the subsequent prompts.
+    if (!promptDlsReportDetails()) return;
     preview = window.open('', '_blank');
-    if (!promptDlsReportDetails()) { if (preview) preview.close(); return; }
-    const reportHtml = createTestReportHtml();
     if (!preview) throw new Error('The report preview was blocked. Allow pop-ups for this app and try again.');
+    const reportHtml = createTestReportHtml();
     preview.document.open();
     preview.document.write(reportHtml);
     preview.document.close();
