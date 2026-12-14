@@ -192,7 +192,7 @@ test('numeric-loss interruption result uses the DLS par at the stoppage when the
       allRemainingLost: false
     }]
   });
-  assert.equal(outcome, 'DLS Target: 77 · Team 2 Final Score: 90/3 · Team 2 won by 22 runs.');
+  assert.equal(outcome, 'DLS Target: 68 · Team 2 Final Score: 90/3 · Team 2 won by 22 runs.');
 });
 
 test('numeric-loss interruption is not treated as terminal when play resumed', () => {
