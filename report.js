@@ -266,6 +266,24 @@ export function getReportTarget({ result, finalRuns, wicketsLost = null, secondE
   return Number.isFinite(par) ? par : result.target;
 }
 
+/** Return the overs position governing the report target. */
+export function getReportTargetOvers({ result, finalRuns, wicketsLost = null, secondEvents = [], finalOvers = null } = {}) {
+  if (!result) return null;
+  const latest = Array.isArray(secondEvents) ? secondEvents[secondEvents.length - 1] : null;
+  if (latest) {
+    let terminal = !!latest.allRemainingLost;
+    if (!terminal
+        && latest.scoreAtEvent != null
+        && Number(latest.scoreAtEvent) === Number(finalRuns)
+        && (wicketsLost == null || Number(latest.wickets) === Number(wicketsLost))) {
+      terminal = finalOvers == null
+        || oversToBalls(Number(finalOvers)) === oversToBalls(Number(latest.oversBowled));
+    }
+    if (terminal) return latest.oversBowled;
+  }
+  return result.finalSecondOvers;
+}
+
 /** Build neutral, outcome-aware wording using the recorded final score. */
 export function describeReportOutcome({
   result,
