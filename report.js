@@ -1,12 +1,87 @@
 import { parseOvers, oversToBalls } from './engine.js';
 
+/** Determine whether the recorded match has reached a valid result.
+ * Report-only logic: the DLS calculation engine and resource tables are unchanged.
+ */
+export function determineReportOutcome({
+  result,
+  finalRuns,
+  wicketsLost = null,
+  finalOvers = null,
+  firstEvents = [],
+  minOversPerSide = result?.minOversPerSide ?? null
+}) {
+  if (!result) return { code: 'no-calculation', noResult: true, reason: 'no DLS calculation is available' };
+
+  const minimum = Number(minOversPerSide);
+  if (!Number.isInteger(minimum) || minimum < 1) {
+    return { code: 'no-result', noResult: true, reason: 'the minimum overs per side has not been set for this match type' };
+  }
+  const minimumBalls = minimum * 6;
+
+  // An all-remaining-overs-lost event leaves zero overs available in the
+  // calculation result. The report must use the actual stoppage position.
+  const firstRows = Array.isArray(firstEvents) ? firstEvents : [];
+  const terminalFirstEvent = [...firstRows].reverse().find(event => event.allRemainingLost);
+  const firstOversFaced = terminalFirstEvent ? terminalFirstEvent.oversBowled : result.firstRemainingOvers;
+  let firstBallsFaced;
+  try {
+    firstBallsFaced = oversToBalls(parseOvers(String(firstOversFaced ?? '0'), 'First-innings overs faced'));
+  } catch {
+    return { code: 'no-result', noResult: true, reason: 'the first-innings overs faced could not be established' };
+  }
+  const firstAllOut = Number(terminalFirstEvent?.wickets) >= 10;
+  const firstMinimumFailed = firstBallsFaced < minimumBalls && !firstAllOut;
+
+  const targetAchieved = Number(finalRuns) >= Number(result.target);
+  const chasingSideAllOut = Number(wicketsLost) === 10;
+  let secondMinimumFailed = false;
+
+  // A target reached or the batting side dismissed is a result regardless
+  // of the number of overs completed in the chase.
+  if (!targetAchieved && !chasingSideAllOut) {
+    if (finalOvers == null) {
+      return {
+        code: 'missing-overs',
+        noResult: false,
+        reason: null,
+        message: 'Enter the chasing team’s overs at finish so the report can verify the minimum-overs requirement.'
+      };
+    }
+    secondMinimumFailed = oversToBalls(finalOvers) < minimumBalls;
+  }
+
+  if (firstMinimumFailed) {
+    return {
+      code: 'no-result',
+      noResult: true,
+      reason: `the first innings reached only ${ballsToOvers(firstBallsFaced)} overs; the minimum is ${minimum} overs per side`,
+      firstOversFaced: ballsToOvers(firstBallsFaced),
+      secondMinimumFailed
+    };
+  }
+  if (secondMinimumFailed) {
+    return {
+      code: 'no-result',
+      noResult: true,
+      reason: `the chasing side faced only ${ballsToOvers(oversToBalls(finalOvers))} overs; the minimum is ${minimum} overs per side`,
+      firstOversFaced: ballsToOvers(firstBallsFaced)
+    };
+  }
+  if (targetAchieved) return { code: 'target-achieved', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
+  if (chasingSideAllOut) return { code: 'all-out', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
+  return { code: 'target-not-achieved', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
+}
+
 /** Report readiness validates the chasing side's recorded final score. */
 export function evaluateReportReadiness({
   result,
   finalRunsRaw,
   wicketsRaw = '',
   oversRaw = '',
-  secondEvents = []
+  secondEvents = [],
+  firstEvents = [],
+  minOversPerSide = result?.minOversPerSide ?? null
 }) {
   if (!result) {
     return { eligible: false, code: 'no-calculation', message: 'Calculate the DLS match first.' };
@@ -63,21 +138,27 @@ export function evaluateReportReadiness({
     }
   }
 
-  let code;
+  const reportOutcome = determineReportOutcome({
+    result, finalRuns, wicketsLost, finalOvers, firstEvents, minOversPerSide
+  });
+  if (reportOutcome.code === 'missing-overs') {
+    return { eligible: false, code: reportOutcome.code, message: reportOutcome.message, finalRuns, wicketsLost, finalOvers };
+  }
+
+  const code = reportOutcome.code;
   let message;
-  if (result.noResult) {
-    code = 'no-result';
-    message = `Report ready. The match is classified NO RESULT: ${result.noResultReason || 'minimum overs requirement not met'}.`;
-  } else if (finalRuns >= result.target) {
-    code = 'target-achieved';
+  if (reportOutcome.noResult) {
+    message = `Report ready. The match is classified NO RESULT: ${reportOutcome.reason}.`;
+  } else if (code === 'target-achieved') {
     message = `Report ready. The chasing team achieved the revised target of ${result.target}.`;
+  } else if (code === 'all-out') {
+    message = 'Report ready. The chasing team was dismissed; the match result can be determined before the minimum overs are completed.';
   } else {
     const shortfall = result.target - finalRuns;
     message = `Report ready. The revised target was not achieved; the score is ${shortfall} run${shortfall === 1 ? '' : 's'} below the target of ${result.target}.`;
-    code = 'target-not-achieved';
   }
 
-  return { eligible: true, code, message, finalRuns, wicketsLost, finalOvers };
+  return { eligible: true, code, message, finalRuns, wicketsLost, finalOvers, reportOutcome };
 }
 
 /** Derive the live match outcome from the same DLS par-at-stoppage row used by the app. */
@@ -127,12 +208,17 @@ export function describeReportOutcome({
   wicketsLost = null,
   chasingTeam = 'Team B',
   defendingTeam = 'Team A',
-  secondEvents = []
+  secondEvents = [],
+  reportOutcome = null
 }) {
-  const interruptionOutcome = describeInterruptionOutcome({ result, secondEvents, chasingTeam, defendingTeam });
+  const effectiveResult = reportOutcome ? { ...result, noResult: reportOutcome.noResult } : result;
+  const terminalSecondEvent = Array.isArray(secondEvents) ? [...secondEvents].reverse().find(event => event.allRemainingLost) : null;
+  const interruptionOutcome = terminalSecondEvent
+    ? describeInterruptionOutcome({ result: effectiveResult, secondEvents: [terminalSecondEvent], chasingTeam, defendingTeam })
+    : '';
   const score = `${finalRuns}${wicketsLost == null ? '' : `/${wicketsLost}`}`;
 
-  if (result.noResult) {
+  if (effectiveResult.noResult) {
     return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · No Result.`;
   }
 
