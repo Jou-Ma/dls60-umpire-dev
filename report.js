@@ -242,6 +242,30 @@ export function describeInterruptionOutcome({ result, secondEvents = [], chasing
   return 'Match Tied';
 }
 
+/** Resolve the target that belongs in the report for the recorded finish.
+ * A match ending at an interruption uses the par at that exact stoppage;
+ * if play resumed, the revised innings target remains applicable.
+ */
+export function getReportTarget({ result, finalRuns, wicketsLost = null, secondEvents = [], finalOvers = null } = {}) {
+  if (!result) return null;
+  const latest = Array.isArray(secondEvents) ? secondEvents[secondEvents.length - 1] : null;
+  if (!latest) return result.target;
+  let terminal = !!latest.allRemainingLost;
+  if (!terminal
+      && latest.scoreAtEvent != null
+      && Number(latest.scoreAtEvent) === Number(finalRuns)
+      && (wicketsLost == null || Number(latest.wickets) === Number(wicketsLost))) {
+    terminal = finalOvers == null
+      || oversToBalls(Number(finalOvers)) === oversToBalls(Number(latest.oversBowled));
+  }
+  if (!terminal) return result.target;
+  const wickets = Number(latest.wickets ?? wicketsLost);
+  const par = wickets >= 10
+    ? Number(result.target) - 1
+    : Number(result.ballRows?.[0]?.par?.[wickets]);
+  return Number.isFinite(par) ? par : result.target;
+}
+
 /** Build neutral, outcome-aware wording using the recorded final score. */
 export function describeReportOutcome({
   result,
@@ -255,33 +279,14 @@ export function describeReportOutcome({
 }) {
   const effectiveResult = reportOutcome ? { ...result, noResult: reportOutcome.noResult } : result;
   const latestSecondEvent = Array.isArray(secondEvents) ? secondEvents[secondEvents.length - 1] : null;
-  let finalAtLatestInterruption = false;
-  if (latestSecondEvent) {
-    finalAtLatestInterruption = !!latestSecondEvent.allRemainingLost;
-    if (!finalAtLatestInterruption
-        && latestSecondEvent.scoreAtEvent != null
-        && Number(latestSecondEvent.scoreAtEvent) === Number(finalRuns)
-        && (wicketsLost == null || Number(latestSecondEvent.wickets) === Number(wicketsLost))) {
-      // A numeric overs loss can still end the match immediately when the
-      // chasing side has already reached the target at the stoppage. If the
-      // report records a later finish time, play resumed and this is not terminal.
-      finalAtLatestInterruption = finalOvers == null
-        || oversToBalls(Number(finalOvers)) === oversToBalls(Number(latestSecondEvent.oversBowled));
-    }
-  }
+  const finalAtLatestInterruption = !!latestSecondEvent && getReportTarget({
+    result, finalRuns, wicketsLost, secondEvents, finalOvers
+  }) !== result.target;
   const interruptionOutcome = finalAtLatestInterruption
     ? describeInterruptionOutcome({ result: effectiveResult, secondEvents: [latestSecondEvent], chasingTeam, defendingTeam })
     : '';
   const score = `${finalRuns}${wicketsLost == null ? '' : `/${wicketsLost}`}`;
-  const stoppageWickets = Number(latestSecondEvent?.wickets ?? wicketsLost);
-  const stoppagePar = stoppageWickets >= 10
-    ? Number(result.target) - 1
-    : Number(result.ballRows?.[0]?.par?.[stoppageWickets]);
-  // When the match ends at an interruption, report the par score at that
-  // exact stoppage as the target. A revised target applies only if play resumes.
-  const reportTarget = finalAtLatestInterruption && Number.isFinite(stoppagePar)
-    ? stoppagePar
-    : result.target;
+  const reportTarget = getReportTarget({ result, finalRuns, wicketsLost, secondEvents, finalOvers });
 
   if (effectiveResult.noResult) {
     return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · No Result.`;
@@ -295,13 +300,13 @@ export function describeReportOutcome({
     // DLS winning margins are expressed against par, not as wickets remaining.
     // The revised target is one run above par, so this is the margin in runs.
     const runsMargin = finalRuns - result.target + 1;
-    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${chasingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
+    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · ${chasingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
   }
 
   if (finalRuns === result.target - 1) {
-    return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · Match tied.`;
+    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · Match tied.`;
   }
 
   const runsMargin = result.target - finalRuns - 1;
-  return `DLS Target: ${result.target} · ${chasingTeam} Final Score: ${score} · ${defendingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
+  return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · ${defendingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
 }
