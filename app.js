@@ -1,5 +1,5 @@
 import { calculateMatch, parseOvers, prepareEvents, ballsToOvers, oversToBalls, deriveSecondOvers } from './engine.js';
-import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, canDisplayCurrentDlsPosition } from './report.js';
+import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, canDisplayCurrentDlsPosition, hasFurtherRunsRequired } from './report.js';
 import { createMatchArchiveRecord } from './match-record.js';
 import { RELEASE } from './release.js';
 
@@ -591,7 +591,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
   const furtherRuns = latestSecondInterruption
     ? Math.max(0, Number(result.target) - Number(latestSecondInterruption.scoreAtEvent))
     : null;
-  const hasFurtherPlay = !!latestSecondInterruption && !!furtherOvers && furtherOvers !== '0.0' && Number.isFinite(furtherRuns);
+  const hasFurtherPlay = hasFurtherRunsRequired({ secondEvent: latestSecondInterruption, furtherOvers, furtherRuns });
   furtherRunsBox.classList.toggle('hidden', !hasFurtherPlay);
   $('furtherRunsValue').textContent = hasFurtherPlay ? String(furtherRuns) : '—';
   $('furtherRunsOvers').textContent = hasFurtherPlay ? `In ${furtherOvers} overs` : 'In — overs';
@@ -769,7 +769,7 @@ function createReportHtml() {
     ? new Date(`${dateValue}T12:00:00`).toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' })
     : new Date().toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' });
   const capturedBy = $('reportCapturerFullName').value.trim();
-  const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [], reportOutcome: readiness.reportOutcome });
+  const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [], finalOvers: readiness.finalOvers, reportOutcome: readiness.reportOutcome });
   const matchTitle = currentInput.matchName || `${team1} vs ${team2}`;
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
@@ -888,7 +888,7 @@ function createReportPdfBlob() {
   const resultText = describeReportOutcome({
     result: currentResult, finalRuns: ready.finalRuns, wicketsLost: ready.wicketsLost,
     chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [],
-    reportOutcome: ready.reportOutcome
+    finalOvers: ready.finalOvers, reportOutcome: ready.reportOutcome
   });
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
