@@ -1339,20 +1339,15 @@ function createTestReportHtml() {
 }
 
 $('createTestReport').addEventListener('click', () => {
-  let preview = null;
   try {
-    // Collect details before opening the preview tab. Opening a tab first can
-    // move focus away and cause browsers to suppress the subsequent prompts.
     if (!promptDlsReportDetails()) return;
-    preview = window.open('', '_blank');
-    if (!preview) throw new Error('The report preview was blocked. Allow pop-ups for this app and try again.');
     const reportHtml = createTestReportHtml();
-    preview.document.open();
-    preview.document.write(reportHtml);
-    preview.document.close();
-    $('reportAvailability').textContent = 'Test Report preview opened. Use the print dialog to print or save as PDF.';
+    const filename = safeFilename(currentInput?.matchName || 'dls-test-report') + '-test-report.html';
+    // Download the completed, print-ready report instead of relying on a
+    // second browser tab, which may be blocked after the prompt sequence.
+    downloadBlob(filename, reportHtml, 'text/html;charset=utf-8');
+    $('reportAvailability').textContent = 'Test Report generated and downloaded. Open the HTML file to view, print or save as PDF.';
   } catch (error) {
-    if (preview && !preview.closed) preview.close();
     $('reportAvailability').textContent = error?.message || 'Could not create the Test Report.';
   }
 });
