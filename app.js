@@ -1,5 +1,5 @@
 import { calculateMatch, parseOvers, prepareEvents, ballsToOvers, oversToBalls, deriveSecondOvers } from './engine.js';
-import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome } from './report.js';
+import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, canDisplayCurrentDlsPosition } from './report.js';
 import { createMatchArchiveRecord } from './match-record.js';
 import { RELEASE } from './release.js';
 
@@ -534,13 +534,18 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     : result.ballRows?.[0]?.par?.[latestWickets];
   const hasStoppagePar = !!liveOutcome && Number.isFinite(Number(stoppagePar));
   const isMatchResult = !!liveOutcome && (liveOutcome.includes(' won by ') || liveOutcome === 'Match Tied');
+  const currentPositionEligible = canDisplayCurrentDlsPosition({
+    secondEvents: input.secondEvents,
+    minOversPerSide: input.minOversPerSide
+  });
+  const showLiveOutcome = !!liveOutcome && (currentPositionEligible || isMatchResult);
   // Keep the revised innings target visible after a numeric overs-lost entry.
   // The live par score is a separate match-position indicator, not a replacement
   // for the revised target. Only a completed result uses the stoppage par as
   // the headline figure; a No Result keeps its provisional-target treatment.
   const showStoppageParAsHeadline = hasStoppagePar && isMatchResult;
   $('summaryTargetNumber').textContent = (showStoppageParAsHeadline ? Number(stoppagePar) : result.target).toLocaleString('en-ZA');
-  if (liveOutcome) {
+  if (showLiveOutcome) {
     $('matchOutcomeText').textContent = hasStoppagePar && !isMatchResult && !result.noResult
       ? `CURRENT DLS POSITION: ${liveOutcome}`
       : liveOutcome;
