@@ -1409,20 +1409,6 @@ $('createTestReport').addEventListener('click', () => {
   }
 });
 
-$('createTestReport').addEventListener('click', () => {
-  try {
-    if (!promptDlsReportDetails()) return;
-    const reportHtml = createTestReportHtml();
-    const filename = safeFilename(currentInput?.matchName || 'dls-test-report') + '-test-report.html';
-    // Download the completed, print-ready report instead of relying on a
-    // second browser tab, which may be blocked after the prompt sequence.
-    downloadBlob(filename, reportHtml, 'text/html;charset=utf-8');
-    $('reportAvailability').textContent = 'Test Report generated and downloaded. Open the HTML file to view, print or save as PDF.';
-  } catch (error) {
-    $('reportAvailability').textContent = error?.message || 'Could not create the Test Report.';
-  }
-});
-
 $('createMatchReport').addEventListener('click',()=>{
   try {
     if (!promptDlsReportDetails()) return;
