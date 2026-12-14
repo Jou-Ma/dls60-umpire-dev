@@ -1,5 +1,5 @@
 import { calculateMatch, parseOvers, prepareEvents, ballsToOvers, oversToBalls, deriveSecondOvers } from './engine.js';
-import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, canDisplayCurrentDlsPosition, hasFurtherRunsRequired } from './report.js';
+import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, getReportTarget, canDisplayCurrentDlsPosition, hasFurtherRunsRequired } from './report.js';
 import { createMatchArchiveRecord } from './match-record.js';
 import { RELEASE } from './release.js';
 
@@ -769,6 +769,7 @@ function createReportHtml() {
     ? new Date(`${dateValue}T12:00:00`).toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' })
     : new Date().toLocaleDateString('en-ZA', { day:'numeric', month:'short', year:'numeric' });
   const capturedBy = $('reportCapturerFullName').value.trim();
+  const reportTarget = getReportTarget({ result: currentResult, finalRuns, wicketsLost, secondEvents: currentInput.secondEvents || [], finalOvers: readiness.finalOvers });
   const resultText = describeReportOutcome({ result: currentResult, finalRuns, wicketsLost, chasingTeam: team2, defendingTeam: team1, secondEvents: currentInput.secondEvents || [], finalOvers: readiness.finalOvers, reportOutcome: readiness.reportOutcome });
   const matchTitle = currentInput.matchName || `${team1} vs ${team2}`;
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
@@ -852,7 +853,7 @@ function createReportHtml() {
 
     <section class="target-result">
       <div class="target-label">Revised DLS target</div>
-      <div class="target-value">${currentResult.target} runs</div>
+      <div class="target-value">${reportTarget} runs</div>
       <div class="target-note">Penalty runs, if any, are included in the target.</div>
     </section>
     <div class="result"><span class="result-label">Result</span>${escapeHtml(resultText)}</div>
@@ -1017,10 +1018,17 @@ function createReportPdfBlob() {
 
   const targetHeight = compactSingleInterruption ? 64 : 76;
   ensure(compactSingleInterruption ? 102 : 120);
+  const reportTarget = getReportTarget({
+    result: currentResult,
+    finalRuns: ready.finalRuns,
+    wicketsLost: ready.wicketsLost,
+    secondEvents,
+    finalOvers: ready.finalOvers
+  });
   section('Revised DLS target');
   rect(L, y, R-L, targetHeight, '0.92 0.95 0.98');
   text('TARGET', L+16, y+(compactSingleInterruption?9:12), 8, 'F2', muted);
-  text(String(currentResult.target)+' RUNS', L+16, y+(compactSingleInterruption?21:27), 23, 'F2', navy);
+  text(String(reportTarget)+' RUNS', L+16, y+(compactSingleInterruption?21:27), 23, 'F2', navy);
   text('Penalty runs, if any, are included in the target.', L+205, y+(compactSingleInterruption?32:38), 8.5, 'F1', muted);
   y += compactSingleInterruption ? 76 : 91;
 
