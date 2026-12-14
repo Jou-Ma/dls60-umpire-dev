@@ -1,5 +1,24 @@
 import { parseOvers, oversToBalls, ballsToOvers } from './engine.js';
 
+/** The interface may show an interim DLS position only after the minimum
+ * overs have been faced following a second-innings interruption. With no
+ * second-innings interruption, the normal live position remains eligible.
+ */
+export function canDisplayCurrentDlsPosition({ secondEvents = [], minOversPerSide = null } = {}) {
+  const events = Array.isArray(secondEvents) ? secondEvents : [];
+  if (!events.length) return true;
+
+  const minimum = Number(minOversPerSide);
+  if (!Number.isInteger(minimum) || minimum < 1) return false;
+
+  const latestEvent = events[events.length - 1];
+  try {
+    return oversToBalls(Number(latestEvent.oversBowled)) >= minimum * 6;
+  } catch {
+    return false;
+  }
+}
+
 /** Determine whether the recorded match has reached a valid result.
  * Report-only logic: the DLS calculation engine and resource tables are unchanged.
  */
