@@ -9,6 +9,7 @@ export function determineReportOutcome({
   wicketsLost = null,
   finalOvers = null,
   firstEvents = [],
+  secondEvents = [],
   minOversPerSide = result?.minOversPerSide ?? null
 }) {
   if (!result) return { code: 'no-calculation', noResult: true, reason: 'no DLS calculation is available' };
@@ -71,6 +72,7 @@ export function determineReportOutcome({
   }
   if (targetAchieved) return { code: 'target-achieved', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
   if (chasingSideAllOut) return { code: 'all-out', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
+  if (resultAtAbandonment) return { code: 'interruption-result', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
   return { code: 'target-not-achieved', noResult: false, firstOversFaced: ballsToOvers(firstBallsFaced) };
 }
 
@@ -140,7 +142,7 @@ export function evaluateReportReadiness({
   }
 
   const reportOutcome = determineReportOutcome({
-    result, finalRuns, wicketsLost, finalOvers, firstEvents, minOversPerSide
+    result, finalRuns, wicketsLost, finalOvers, firstEvents, secondEvents, minOversPerSide
   });
   if (reportOutcome.code === 'missing-overs') {
     return { eligible: false, code: reportOutcome.code, message: reportOutcome.message, finalRuns, wicketsLost, finalOvers };
