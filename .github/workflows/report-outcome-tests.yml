@@ -1,0 +1,20 @@
+name: DLS report outcome tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  report-outcome-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Development
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run report outcome tests
+        run: node --experimental-default-type=module --test tests/report-outcome.test.mjs
