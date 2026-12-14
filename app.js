@@ -1,5 +1,5 @@
 import { calculateMatch, parseOvers, prepareEvents, ballsToOvers, oversToBalls, deriveSecondOvers } from './engine.js';
-import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, getReportTarget, canDisplayCurrentDlsPosition, hasFurtherRunsRequired } from './report.js';
+import { evaluateReportReadiness, describeReportOutcome, describeInterruptionOutcome, getReportTarget, getReportTargetOvers, canDisplayCurrentDlsPosition, hasFurtherRunsRequired } from './report.js';
 import { createMatchArchiveRecord } from './match-record.js';
 import { RELEASE } from './release.js';
 
@@ -1033,7 +1033,8 @@ function createReportPdfBlob() {
   rect(L, y, R-L, targetHeight, '0.92 0.95 0.98');
   text('TARGET', L+16, y+(compactSingleInterruption?9:12), 8, 'F2', muted);
   text(String(reportTarget)+' RUNS', L+16, y+(compactSingleInterruption?21:27), 23, 'F2', navy);
-  text('Penalty runs, if any, are included in the target.', L+205, y+(compactSingleInterruption?32:38), 8.5, 'F1', muted);\n  text('In '+reportTargetOvers+' overs.', L+16, y+(compactSingleInterruption?53:61), 9, 'F1', muted);
+  text('Penalty runs, if any, are included in the target.', L+205, y+(compactSingleInterruption?32:38), 8.5, 'F1', muted);
+  text('In '+reportTargetOvers+' overs.', L+16, y+(compactSingleInterruption?53:61), 9, 'F1', muted);
   y += compactSingleInterruption ? 88 : 103;
 
   ensure(74);
