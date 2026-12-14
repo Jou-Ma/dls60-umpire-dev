@@ -628,12 +628,15 @@
   gap:5px;
 }
 .report-launch-label{
-  color:var(--muted);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.06em;
-  line-height:1.2;
+  display:block;
+  width:100%;
+  color:var(--navy);
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.10em;
+  line-height:1.3;
   text-transform:uppercase;
+  margin:0 0 1px;
 }
 .report-launch-buttons{
   display:flex;
