@@ -109,3 +109,21 @@ test('all-remaining-overs-lost stoppage below DLS par remains No Result before m
   });
   assert.equal(outcome.code, 'no-result');
 });
+
+test('the Bangladesh-South Africa style case is No Result at 0.0 overs', () => {
+  const outcome = determineReportOutcome({
+    result: { ...t20, firstRemainingOvers: '0.0' },
+    finalRuns: 0, wicketsLost: 0, finalOvers: 0,
+    firstEvents: [{ allRemainingLost: true, oversBowled: 5 + 1 / 6, wickets: 5 }]
+  });
+  assert.equal(outcome.code, 'no-result');
+});
+
+test('a first innings all out before the minimum is treated as completed', () => {
+  const outcome = determineReportOutcome({
+    result: { ...t20, firstRemainingOvers: '0.0' },
+    finalRuns: 26, wicketsLost: 0, finalOvers: 1,
+    firstEvents: [{ allRemainingLost: true, oversBowled: 4 + 2 / 6, wickets: 10 }]
+  });
+  assert.equal(outcome.code, 'target-achieved');
+});
