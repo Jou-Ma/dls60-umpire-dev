@@ -720,11 +720,13 @@ function getReportReadiness() {
 
 function updateReportAvailability() {
   const button = $('createMatchReport');
+  const testReportButton = $('createTestReport');
   const shareButton = $('shareMatchReport');
   if (!button) return;
   // The report prompts collect the final score and remaining details.
   // A successful match calculation is therefore sufficient to make the report ready.
   button.disabled = !currentResult;
+  if (testReportButton) testReportButton.disabled = !currentResult;
   const overReportButton = $('createOverByOverReport');
   const ballReportButton = $('createBallByBallReport');
   if (overReportButton) overReportButton.disabled = !currentResult;
@@ -1259,6 +1261,99 @@ function promptDlsReportDetails() {
   }
   return true;
 }
+
+
+function createTestReportHtml() {
+  if (!currentInput || !currentResult) throw new Error('Calculate a match first.');
+  const readiness = getReportReadiness();
+  if (!readiness.eligible) throw new Error(readiness.message);
+
+  const team1 = $('reportFirstTeam').value.trim() || 'Team batting first';
+  const team2 = $('reportSecondTeam').value.trim() || 'Team batting second';
+  const competition = $('reportCompetition').value.trim() || '—';
+  const venue = $('reportVenue').value.trim() || '—';
+  const matchTitle = currentInput.matchName || team1 + ' vs ' + team2;
+  const dateValue = $('reportDate').value;
+  const matchDate = dateValue
+    ? new Date(dateValue + 'T12:00:00').toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
+    : '—';
+  const capturedBy = $('reportCapturerFullName').value.trim();
+  const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
+  const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
+  const firstOversAvailable = formatOvers(currentResult.firstRemainingOvers);
+  const secondOversAtFinish = readiness.finalOvers == null
+    ? (secondEvents.length ? formatOvers(secondEvents[secondEvents.length - 1].oversBowled) : '—')
+    : formatOvers(readiness.finalOvers);
+  const firstInterruptionLines = firstEvents.map(event =>
+    '<p class="event-line">Score at interruption: ' + escapeHtml(event.scoreAtEvent ?? '—') + '/' + escapeHtml(event.wickets ?? '—') +
+    ' after ' + escapeHtml(formatOvers(event.oversBowled)) + ' overs; ' + escapeHtml(formatOvers(event.oversLost)) + ' overs lost.</p>'
+  ).join('') || '<p class="event-line muted">No first-innings interruptions recorded.</p>';
+  const secondInterruptionLines = secondEvents.map(event =>
+    '<p class="event-line">Score at interruption: ' + escapeHtml(event.scoreAtEvent ?? '—') + '/' + escapeHtml(event.wickets ?? '—') +
+    ' after ' + escapeHtml(formatOvers(event.oversBowled)) + ' overs; ' + escapeHtml(formatOvers(event.oversLost)) + ' overs lost.</p>'
+  ).join('') || '<p class="event-line muted">No second-innings interruptions recorded.</p>';
+  const wicketsText = readiness.wicketsLost == null ? '' : '/' + readiness.wicketsLost;
+  const targetArgs = { result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost, secondEvents, finalOvers: readiness.finalOvers };
+  const target = getReportTarget(targetArgs);
+  const targetOvers = formatOvers(getReportTargetOvers(targetArgs));
+  const resultText = describeReportOutcome({
+    result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost,
+    chasingTeam: team2, defendingTeam: team1, secondEvents, finalOvers: readiness.finalOvers,
+    reportOutcome: readiness.reportOutcome
+  });
+  const terminated = secondEvents.some(event => event.allRemainingLost);
+  const status = terminated ? 'Terminated' : 'Completed';
+  const firstScoreLine = '<strong>' + escapeHtml(team1) + '</strong> — ' + currentInput.firstRuns +
+    ' runs from ' + escapeHtml(firstOversAvailable) + ' overs';
+  const secondScoreLine = '<strong>' + escapeHtml(team2) + '</strong> — ' + readiness.finalRuns + wicketsText +
+    ' — ' + escapeHtml(secondOversAtFinish) + ' overs';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DLS 6.0 Match Report — ${escapeHtml(matchTitle)}</title>
+  <style>
+    *{box-sizing:border-box} @page{size:A4 portrait;margin:16mm}
+    body{margin:0;background:#e9edf2;color:#202b38;font:10.5pt/1.45 Arial,Helvetica,sans-serif}
+    .page{max-width:190mm;min-height:267mm;margin:12mm auto;padding:14mm;background:#fff;box-shadow:0 2mm 8mm #17263d18}
+    header{border-bottom:2px solid #17395f;padding-bottom:5mm;margin-bottom:6mm}
+    h1{font-size:19pt;color:#17395f;margin:0 0 2mm}.meta{color:#52657b;font-size:9pt}
+    h2{font-size:11pt;color:#17395f;border-bottom:1px solid #ccd6e1;padding-bottom:1.5mm;margin:6mm 0 2.5mm}
+    table{width:100%;border-collapse:collapse;font-size:9.5pt}td{padding:2mm;border-bottom:1px solid #e0e6ed}td:first-child{width:48%;color:#52657b}
+    .score{font-size:10pt;margin:2mm 0}.event-line{font-size:9pt;margin:1.5mm 0 0 4mm;color:#485a6e}
+    .muted{color:#8793a1}.target{margin-top:5mm;padding:4mm;border-top:2px solid #17395f;border-bottom:1px solid #ccd6e1}
+    .target strong{display:block;font-size:17pt;color:#17395f;margin:1mm 0}.result{font-size:14pt;font-weight:bold;color:#17395f;margin-top:5mm}
+    footer{border-top:1px solid #d8e0e8;margin-top:12mm;padding-top:3mm;color:#7b8795;font-size:8pt}
+    @media print{body{background:#fff}.page{margin:0;max-width:none;min-height:0;padding:0;box-shadow:none}h2,.target,.result{break-inside:avoid}}
+  </style></head><body><main class="page">
+    <header><h1>DLS 6.0 MATCH REPORT</h1>
+      <div class="meta">Competition: ${escapeHtml(competition)} &nbsp; | &nbsp; Match: ${escapeHtml(matchTitle)}</div>
+      <div class="meta">Venue: ${escapeHtml(venue)} &nbsp; | &nbsp; Date: ${escapeHtml(matchDate)}</div>
+    </header>
+    <h2>MATCH CONDITIONS</h2><table><tr><td>Overs per innings at start</td><td>${escapeHtml(formatOvers(currentInput.firstOvers))}</td></tr></table>
+    <h2>FIRST INNINGS</h2><p class="score">${firstScoreLine}</p>${firstInterruptionLines}
+    <h2>SECOND INNINGS</h2><p class="score">${secondScoreLine}</p>${secondInterruptionLines}
+    <table style="margin-top:3mm"><tr><td>Target</td><td>${target} runs in ${escapeHtml(targetOvers)} overs</td></tr><tr><td>Innings status</td><td>${status}</td></tr></table>
+    <div class="target"><div class="meta">RESULT</div><div class="result">${escapeHtml(resultText)}</div>
+      <div>${readiness.finalRuns} runs scored against a par score of ${target}.</div></div>
+    <h2>SCORER'S DETAILS</h2><p>${escapeHtml(capturedBy)}</p>
+    <footer>Generated locally by Electronic Cricket Toolkit.</footer>
+  </main><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));</script></body></html>`;
+}
+
+$('createTestReport').addEventListener('click', () => {
+  let preview = null;
+  try {
+    preview = window.open('', '_blank');
+    if (!promptDlsReportDetails()) { if (preview) preview.close(); return; }
+    const reportHtml = createTestReportHtml();
+    if (!preview) throw new Error('The report preview was blocked. Allow pop-ups for this app and try again.');
+    preview.document.open();
+    preview.document.write(reportHtml);
+    preview.document.close();
+    $('reportAvailability').textContent = 'Test Report preview opened. Use the print dialog to print or save as PDF.';
+  } catch (error) {
+    if (preview && !preview.closed) preview.close();
+    $('reportAvailability').textContent = error?.message || 'Could not create the Test Report.';
+  }
+});
 
 $('createMatchReport').addEventListener('click',()=>{
   try {
