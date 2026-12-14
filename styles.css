@@ -612,46 +612,12 @@
 .par-score-details:not([open]){padding-bottom:12px}
 
 
-/* Group the par-score exports under a small Reports label, followed by DLS report options. */
-.report-launch-actions{
-  display:flex;
-  align-items:flex-end;
-  justify-content:flex-start;
-  flex-wrap:wrap;
-  gap:9px;
-  margin:12px 0 16px;
-}
-.report-launch-group{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:5px;
-}
-.report-launch-label{
-  display:block;
-  width:100%;
-  color:var(--navy);
-  font-size:12px;
-  font-weight:850;
-  letter-spacing:.10em;
-  line-height:1.3;
-  text-transform:uppercase;
-  margin:0 0 1px;
-}
-.report-launch-buttons{
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:9px;
-}
-.report-launch-actions .button{
-  min-width:150px;
-  flex:0 0 auto;
-}
-@media(max-width:560px){
-  .report-launch-actions{align-items:flex-start}
-  .report-launch-group{width:100%}
-}
+/* Keep all report launch buttons together and directly visible beneath the Reports heading. */
+.report-launch-actions{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:12px 0 16px}
+.report-launch-label{display:block;color:var(--navy);font-size:12px;font-weight:850;letter-spacing:.10em;line-height:1.3;text-transform:uppercase}
+.report-launch-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.report-launch-buttons .button{min-width:150px;flex:0 0 auto}
+@media(max-width:560px){.report-launch-buttons{width:100%}.report-launch-buttons .button{min-width:0;flex:1 1 145px}}
 
 
 /* Align innings overs-allocation labels and inputs with the interruption-table headings and fields. */
