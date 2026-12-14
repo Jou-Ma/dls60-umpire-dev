@@ -53,7 +53,7 @@ test('first-innings all-remaining-lost uses overs actually faced, not zero overs
   const outcome = determineReportOutcome({
     result: { ...t20, firstRemainingOvers: '0.0' },
     finalRuns: 26, wicketsLost: 0, finalOvers: 1.0,
-    firstEvents: [{ allRemainingLost: true, oversBowled: 5.1, wickets: 5 }]
+    firstEvents: [{ allRemainingLost: true, oversBowled: 5 + 1 / 6, wickets: 5 }]
   });
   assert.equal(outcome.code, 'target-achieved');
   assert.equal(outcome.firstOversFaced, '5.1');
@@ -63,7 +63,7 @@ test('first innings below minimum remains No Result even if the chase reaches ta
   const outcome = determineReportOutcome({
     result: { ...t20, firstRemainingOvers: '0.0' },
     finalRuns: 26, wicketsLost: 0, finalOvers: 5.0,
-    firstEvents: [{ allRemainingLost: true, oversBowled: 4.5, wickets: 5 }]
+    firstEvents: [{ allRemainingLost: true, oversBowled: 4 + 5 / 6, wickets: 5 }]
   });
   assert.equal(outcome.code, 'no-result');
 });
