@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { determineReportOutcome, canDisplayCurrentDlsPosition, describeReportOutcome, hasFurtherRunsRequired } from '../report.js';
+import { determineReportOutcome, canDisplayCurrentDlsPosition, describeReportOutcome, getReportTarget, hasFurtherRunsRequired } from '../report.js';
 
 const t20 = { target: 26, minOversPerSide: 5, firstRemainingOvers: '20.0' };
 
@@ -171,6 +171,28 @@ test('current DLS position is hidden if the minimum is unavailable after an inte
   }), false);
 });
 
+
+test('report target uses the stoppage par when the recorded finish is at that interruption', () => {
+  const result = { target: 77, ballRows: [{ par: ['--', '--', '--', 68] }] };
+  const secondEvents = [{
+    oversBowled: 9 + 1 / 6, scoreAtEvent: 90, wickets: 3,
+    oversLost: 5, allRemainingLost: false
+  }];
+  assert.equal(getReportTarget({
+    result, finalRuns: 90, wicketsLost: 3, secondEvents, finalOvers: 9 + 1 / 6
+  }), 68);
+});
+
+test('report target remains revised target when play resumes after interruption', () => {
+  const result = { target: 77, ballRows: [{ par: ['--', '--', '--', 68] }] };
+  const secondEvents = [{
+    oversBowled: 9 + 1 / 6, scoreAtEvent: 90, wickets: 3,
+    oversLost: 5, allRemainingLost: false
+  }];
+  assert.equal(getReportTarget({
+    result, finalRuns: 90, wicketsLost: 3, secondEvents, finalOvers: 10
+  }), 77);
+});
 
 test('numeric-loss interruption result uses the DLS par at the stoppage when the match ends there', () => {
   const result = {
