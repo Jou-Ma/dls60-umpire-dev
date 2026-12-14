@@ -23,10 +23,11 @@ export function determineReportOutcome({
   // calculation result. The report must use the actual stoppage position.
   const firstRows = Array.isArray(firstEvents) ? firstEvents : [];
   const terminalFirstEvent = [...firstRows].reverse().find(event => event.allRemainingLost);
-  const firstOversFaced = terminalFirstEvent ? terminalFirstEvent.oversBowled : result.firstRemainingOvers;
   let firstBallsFaced;
   try {
-    firstBallsFaced = oversToBalls(parseOvers(String(firstOversFaced ?? '0'), 'First-innings overs faced'));
+    firstBallsFaced = terminalFirstEvent
+      ? oversToBalls(Number(terminalFirstEvent.oversBowled))
+      : oversToBalls(parseOvers(String(result.firstRemainingOvers ?? '0'), 'First-innings overs faced'));
   } catch {
     return { code: 'no-result', noResult: true, reason: 'the first-innings overs faced could not be established' };
   }
