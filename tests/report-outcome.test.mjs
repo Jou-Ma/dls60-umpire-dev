@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { determineReportOutcome, canDisplayCurrentDlsPosition, describeReportOutcome, getReportTarget, hasFurtherRunsRequired } from '../report.js';
+import { determineReportOutcome, canDisplayCurrentDlsPosition, describeReportOutcome, getReportTarget, getReportTargetOvers, hasFurtherRunsRequired } from '../report.js';
 
 const t20 = { target: 26, minOversPerSide: 5, firstRemainingOvers: '20.0' };
 
@@ -181,6 +181,22 @@ test('report target uses the stoppage par when the recorded finish is at that in
   assert.equal(getReportTarget({
     result, finalRuns: 90, wicketsLost: 3, secondEvents, finalOvers: 9 + 1 / 6
   }), 68);
+});
+
+test('report target overs use the exact stoppage over.ball when play ends there', () => {
+  const result = { target: 68, finalSecondOvers: 10 };
+  const secondEvents = [{ oversBowled: 9 + 1 / 6, scoreAtEvent: 90, wickets: 3, oversLost: 5 }];
+  assert.equal(getReportTargetOvers({
+    result, finalRuns: 90, wicketsLost: 3, secondEvents, finalOvers: 9 + 1 / 6
+  }), 9 + 1 / 6);
+});
+
+test('report target overs use revised allocation when play resumes', () => {
+  const result = { target: 77, finalSecondOvers: 10 };
+  const secondEvents = [{ oversBowled: 9 + 1 / 6, scoreAtEvent: 90, wickets: 3, oversLost: 5 }];
+  assert.equal(getReportTargetOvers({
+    result, finalRuns: 90, wicketsLost: 3, secondEvents, finalOvers: 10
+  }), 10);
 });
 
 test('report target remains revised target when play resumes after interruption', () => {
