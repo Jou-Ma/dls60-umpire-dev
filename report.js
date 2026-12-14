@@ -1,4 +1,4 @@
-import { parseOvers, oversToBalls } from './engine.js';
+import { parseOvers, oversToBalls, ballsToOvers } from './engine.js';
 
 /** Determine whether the recorded match has reached a valid result.
  * Report-only logic: the DLS calculation engine and resource tables are unchanged.
@@ -37,11 +37,22 @@ export function determineReportOutcome({
 
   const targetAchieved = Number(finalRuns) >= Number(result.target);
   const chasingSideAllOut = Number(wicketsLost) === 10;
+  const secondRows = Array.isArray(secondEvents) ? secondEvents : [];
+  const terminalSecondEvent = [...secondRows].reverse().find(event => event.allRemainingLost);
+  const stoppageWickets = Number(terminalSecondEvent?.wickets);
+  const stoppagePar = stoppageWickets >= 10
+    ? Number(result.target) - 1
+    : Number(result.ballRows?.[0]?.par?.[stoppageWickets]);
+  const resultAtAbandonment = !!terminalSecondEvent
+    && terminalSecondEvent.scoreAtEvent != null
+    && Number.isInteger(Number(terminalSecondEvent.scoreAtEvent))
+    && Number.isFinite(stoppagePar)
+    && Number(terminalSecondEvent.scoreAtEvent) >= stoppagePar;
   let secondMinimumFailed = false;
 
-  // A target reached or the batting side dismissed is a result regardless
-  // of the number of overs completed in the chase.
-  if (!targetAchieved && !chasingSideAllOut) {
+  // A target reached, the batting side dismissed, or a DLS result at a
+  // final all-remaining-overs-lost stoppage takes precedence over minimum overs.
+  if (!targetAchieved && !chasingSideAllOut && !resultAtAbandonment) {
     if (finalOvers == null) {
       return {
         code: 'missing-overs',
