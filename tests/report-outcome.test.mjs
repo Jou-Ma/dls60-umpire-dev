@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { determineReportOutcome, canDisplayCurrentDlsPosition } from '../report.js';
+import { determineReportOutcome, canDisplayCurrentDlsPosition, describeReportOutcome, hasFurtherRunsRequired } from '../report.js';
 
 const t20 = { target: 26, minOversPerSide: 5, firstRemainingOvers: '20.0' };
 
@@ -168,5 +168,76 @@ test('an early winning result remains displayable even when the interim position
 test('current DLS position is hidden if the minimum is unavailable after an interruption', () => {
   assert.equal(canDisplayCurrentDlsPosition({
     secondEvents: [{ oversBowled: 6 }]
+  }), false);
+});
+
+
+test('numeric-loss interruption result uses the DLS par at the stoppage when the match ends there', () => {
+  const result = {
+    target: 77,
+    ballRows: [{ oversRemaining: '0.5', par: ['--', '--', '--', 68] }]
+  };
+  const outcome = describeReportOutcome({
+    result,
+    finalRuns: 90,
+    wicketsLost: 3,
+    chasingTeam: 'Team 2',
+    defendingTeam: 'Team 1',
+    finalOvers: 9 + 1 / 6,
+    secondEvents: [{
+      oversBowled: 9 + 1 / 6,
+      scoreAtEvent: 90,
+      wickets: 3,
+      oversLost: 5,
+      allRemainingLost: false
+    }]
+  });
+  assert.equal(outcome, 'DLS Target: 77 · Team 2 Final Score: 90/3 · Team 2 won by 22 runs.');
+});
+
+test('numeric-loss interruption is not treated as terminal when play resumed', () => {
+  const result = {
+    target: 77,
+    ballRows: [{ oversRemaining: '0.5', par: ['--', '--', '--', 68] }]
+  };
+  const outcome = describeReportOutcome({
+    result,
+    finalRuns: 90,
+    wicketsLost: 3,
+    chasingTeam: 'Team 2',
+    defendingTeam: 'Team 1',
+    finalOvers: 10,
+    secondEvents: [{
+      oversBowled: 9 + 1 / 6,
+      scoreAtEvent: 90,
+      wickets: 3,
+      oversLost: 5,
+      allRemainingLost: false
+    }]
+  });
+  assert.equal(outcome, 'DLS Target: 77 · Team 2 Final Score: 90/3 · Team 2 won by 14 runs.');
+});
+
+test('Further Runs Required is hidden when zero runs are required', () => {
+  assert.equal(hasFurtherRunsRequired({
+    secondEvent: { scoreAtEvent: 90 },
+    furtherOvers: '0.5',
+    furtherRuns: 0
+  }), false);
+});
+
+test('Further Runs Required remains visible when positive runs are required', () => {
+  assert.equal(hasFurtherRunsRequired({
+    secondEvent: { scoreAtEvent: 70 },
+    furtherOvers: '0.5',
+    furtherRuns: 7
+  }), true);
+});
+
+test('Further Runs Required is hidden when no overs remain', () => {
+  assert.equal(hasFurtherRunsRequired({
+    secondEvent: { scoreAtEvent: 70 },
+    furtherOvers: '0.0',
+    furtherRuns: 7
   }), false);
 });
