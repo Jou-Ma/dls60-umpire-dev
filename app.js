@@ -1297,6 +1297,9 @@ function createTestReportPdfBlob() {
     reportOutcome: readiness.reportOutcome
   });
   const outcomeText = resultText.split(' · ').pop();
+  const reportTargetArgs = { result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost, secondEvents, finalOvers: readiness.finalOvers };
+  const reportTarget = getReportTarget(reportTargetArgs);
+  const reportTargetOvers = formatOvers(getReportTargetOvers(reportTargetArgs));
 
   const W = 595.28, H = 841.89, L = 48, R = 547, BOTTOM = 748;
   const pages = [];
@@ -1385,6 +1388,7 @@ function createTestReportPdfBlob() {
 
   section('Result:');
   paragraph(team1+' Final Score: '+currentInput.firstRuns+' from '+firstOversAtFinish+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
+  paragraph('Target Score: '+reportTarget+' in '+reportTargetOvers+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
   paragraph(team2+' Final Score: '+readiness.finalRuns+wicketsText+' in '+secondOversAtFinish+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
   paragraph(outcomeText,{font:'F2',size:10.5,color:red,gap:relatedContentGap});
 
