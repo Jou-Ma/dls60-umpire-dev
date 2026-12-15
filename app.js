@@ -1286,33 +1286,28 @@ function createTestReportPdfBlob() {
   const capturedBy = $('reportCapturerFullName').value.trim();
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
+  const firstOversAtFinish = formatOvers(currentResult.firstRemainingOvers);
   const secondOversAtFinish = readiness.finalOvers == null
     ? (secondEvents.length ? formatOvers(secondEvents[secondEvents.length - 1].oversBowled) : '-')
     : formatOvers(readiness.finalOvers);
   const wicketsText = readiness.wicketsLost == null ? '' : '/' + readiness.wicketsLost;
-  const targetArgs = { result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost, secondEvents, finalOvers: readiness.finalOvers };
-  const target = getReportTarget(targetArgs);
-  const targetOvers = formatOvers(getReportTargetOvers(targetArgs));
   const resultText = describeReportOutcome({
     result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost,
     chasingTeam: team2, defendingTeam: team1, secondEvents, finalOvers: readiness.finalOvers,
     reportOutcome: readiness.reportOutcome
   });
-  const status = secondEvents.some(event => event.allRemainingLost) ? 'Terminated' : 'Completed';
+  const outcomeText = resultText.split(' · ').pop();
 
   const W = 595.28, H = 841.89, L = 48, R = 547, BOTTOM = 748;
   const pages = [];
   let commands = [], y = 52, pageNo = 1;
   const navy = '0.10 0.20 0.32', ink = '0.13 0.17 0.22';
-  const muted = '0.38 0.43 0.49', pale = '0.94 0.96 0.98';
-  const accent = '0.90 0.43 0.12', white = '1 1 1';
+  const muted = '0.38 0.43 0.49', ruleColor = '0.78 0.82 0.86';
+  const red = '0.82 0.08 0.08';
   const text = (value, x, top, size=10, font='F1', color=ink) => {
     commands.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+(H-top-size).toFixed(2)+' Tm ('+esc(value)+') Tj ET');
   };
-  const rect = (x, top, width, height, color) => {
-    commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
-  };
-  const rule = (x1, top, x2, color='0.82 0.85 0.88', thickness=0.7) => {
+  const rule = (x1, top, x2, color=ruleColor, thickness=0.7) => {
     commands.push(color+' RG '+thickness+' w '+x1+' '+(H-top).toFixed(2)+' m '+x2+' '+(H-top).toFixed(2)+' l S');
   };
   const wrap = (value, maxChars=88) => {
@@ -1326,7 +1321,7 @@ function createTestReportPdfBlob() {
     return lines.length ? lines : [''];
   };
   const footer = () => {
-    rule(L, 773, R, '0.76 0.80 0.84', 0.8);
+    rule(L, 773, R, ruleColor, 0.8);
     text('ELECTRONIC CRICKET TOOLKIT  |  DLS 6.0 TEST REPORT', L, 783, 7.5, 'F2', muted);
     text('Generated locally by Electronic Cricket Toolkit.', L, 797, 7.5, 'F1', muted);
     text('Page '+pageNo, 510, 783, 7.5, 'F1', muted);
@@ -1334,50 +1329,68 @@ function createTestReportPdfBlob() {
   const finishPage = () => { footer(); pages.push(commands.join('\n')); pageNo++; commands=[]; };
   const newPage = () => { if(commands.length) finishPage(); y=52; };
   const ensure = height => { if(y+height>BOTTOM) newPage(); };
+
+  // Convert the agreed CSS-pixel spacing rhythm to PDF points.
+  const majorSectionGap = 15;      // 20 px
+  const headingContentGap = 6;    // 8 px
+  const relatedContentGap = 3.75; // 5 px
+  const section = (label, major=true) => {
+    ensure(22 + (major ? majorSectionGap : 0));
+    y += major ? majorSectionGap : 0;
+    text(label.toUpperCase(), L, y, 11, 'F2', navy);
+    rule(L, y+13.5, L+Math.min(260, label.length*6.25), navy, 0.8);
+    y += 13.5 + headingContentGap;
+  };
   const paragraph = (value, opts={}) => {
-    const size=opts.size||9.5, leading=opts.leading||14, lines=wrap(value,opts.maxChars||88);
+    const size=opts.size||9.5, leading=opts.leading||13, lines=wrap(value,opts.maxChars||88);
     ensure(lines.length*leading+(opts.gap||0));
     for(const line of lines){text(line,L+(opts.indent||0),y,size,opts.font||'F1',opts.color||ink);y+=leading;}
     y+=opts.gap||0;
   };
-  const section = label => {
-    ensure(31); y+=5; rect(L,y,4,18,accent);
-    text(label.toUpperCase(),L+13,y+2,10,'F2',navy); y+=26;
-  };
-  const detail = (label,value) => {
-    ensure(20); text(label,L+5,y,9,'F1',muted); text(value,L+190,y,9,'F2',ink);
-    rule(L,y+15,R); y+=21;
+  const detailPair = (leftLabel,leftValue,rightLabel,rightValue) => {
+    ensure(18);
+    text(leftLabel,L,y,9,'F1',muted);
+    text(leftValue,L+150,y,9,'F2',ink);
+    text(rightLabel,L+275,y,9,'F1',muted);
+    text(rightValue,L+435,y,9,'F2',ink);
+    rule(L,y+15,R,ruleColor,0.55);
+    y += 15 + relatedContentGap;
   };
   const eventLines = (label,events,firstInnings=false) => {
-    section(label);
-    if(!events.length){paragraph('No '+(firstInnings?'first':'second')+'-innings interruptions recorded.',{color:muted,gap:3});return;}
+    section(label,false);
+    if(!events.length){paragraph('No '+(firstInnings?'first':'second')+'-innings interruptions recorded.',{color:muted,gap:relatedContentGap});return;}
     events.forEach((event,index)=>{
       const loss=event.allRemainingLost ? 'all remaining' : formatOvers(event.oversLost);
       const score=event.scoreAtEvent == null ? '-' : String(event.scoreAtEvent);
       const wickets=event.wickets == null ? '-' : String(event.wickets);
-      paragraph('Interruption '+(index+1)+': '+score+'/'+wickets+' after '+formatOvers(event.oversBowled)+' overs; '+loss+' overs lost.',{indent:8,size:9,gap:2});
+      paragraph('Interruption '+(index+1)+': '+score+'/'+wickets+' after '+formatOvers(event.oversBowled)+' overs; '+loss+' overs lost.',{size:9,gap:relatedContentGap});
     });
   };
 
-  text('DLS 6.0 MATCH REPORT',L,48,19,'F2',navy);
-  text('Competition: '+competition+'  |  Match: '+matchTitle,L,79,9,'F1',muted);
-  text('Venue: '+venue+'  |  Date: '+matchDate,L,94,9,'F1',muted);
-  rule(L,112,R,navy,2); y=128;
-  section('Match Conditions'); detail('Overs per innings at start',formatOvers(currentInput.firstOvers));
+  text('DLS 6.0 MATCH REPORT',L,48,18,'F2',navy);
+  text('Competition: '+competition+'  |  Match: '+matchTitle+'  |  Venue: '+venue+'  |  Date: '+matchDate,L,78,8.5,'F1',muted);
+  rule(L,101,R,navy,2);
+  y=118;
+
+  section('Match Conditions');
+  detailPair('Overs per innings at start',formatOvers(currentInput.firstOvers),'Minimum overs per innings',String(currentInput.minOversPerSide));
+
   section('First Innings');
-  paragraph(team1+' - '+currentInput.firstRuns+' runs from '+formatOvers(currentResult.firstRemainingOvers)+' overs',{font:'F2',size:10,gap:2});
-  eventLines('First-Innings Interruptions',firstEvents,true);
+  paragraph(team1+' - '+currentInput.firstRuns+' runs from '+firstOversAtFinish+' overs',{font:'F2',size:10,gap:relatedContentGap});
+  eventLines('First-Innings Interruptions',firstEvents,false);
+
   section('Second Innings');
-  paragraph(team2+' - '+readiness.finalRuns+wicketsText+' - '+secondOversAtFinish+' overs',{font:'F2',size:10,gap:2});
+  paragraph(team2+' - '+readiness.finalRuns+wicketsText+' runs from '+secondOversAtFinish+' overs',{font:'F2',size:10,gap:relatedContentGap});
   eventLines('Second-Innings Interruptions',secondEvents,false);
-  section('Target and Innings Status');
-  detail('Target',target+' runs in '+targetOvers+' overs');
-  detail('Innings status',status);
+
   section('Result');
-  paragraph(resultText,{font:'F2',size:13,color:navy,leading:18,gap:5});
-  paragraph(readiness.finalRuns+' runs scored against a par score of '+target+'.',{size:9.5,gap:4});
+  paragraph(team1+' Final Score: '+currentInput.firstRuns+' from '+firstOversAtFinish+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
+  paragraph(team2+' Final Score: '+readiness.finalRuns+wicketsText+' in '+secondOversAtFinish+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
+  paragraph(outcomeText,{font:'F2',size:10.5,color:red,gap:relatedContentGap});
+
   section("Scorer's Details");
-  paragraph(capturedBy,{font:'F2',size:10,gap:4});
+  if(capturedBy) paragraph(capturedBy,{font:'F2',size:9.5,gap:0});
+
   finishPage();
 
   const objs=[]; objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
