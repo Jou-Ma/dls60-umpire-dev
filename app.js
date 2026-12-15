@@ -538,7 +538,7 @@ function displayResult(input, result, { scroll = true, resetReport = false } = {
     secondEvents: input.secondEvents,
     minOversPerSide: input.minOversPerSide
   });
-  const showLiveOutcome = !!liveOutcome && (currentPositionEligible || isMatchResult);
+  const showLiveOutcome = !!liveOutcome && (currentPositionEligible || isMatchResult || input.secondEvents?.length > 0);
   // Keep the revised innings target visible after a numeric overs-lost entry.
   // The live par score is a separate match-position indicator, not a replacement
   // for the revised target. Only a completed result uses the stoppage par as
