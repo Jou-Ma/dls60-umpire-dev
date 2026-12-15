@@ -1338,7 +1338,7 @@ function createTestReportPdfBlob() {
     ensure(22 + (major ? majorSectionGap : 0));
     y += major ? majorSectionGap : 0;
     text(label.toUpperCase(), L, y, 11, 'F2', navy);
-    rule(L, y+13.5, L+Math.min(260, label.length*6.25), navy, 0.8);
+    rule(L, y+13.5, L+Math.min(260, label.length*7.0), navy, 0.8);
     y += 13.5 + headingContentGap;
   };
   const paragraph = (value, opts={}) => {
@@ -1372,23 +1372,23 @@ function createTestReportPdfBlob() {
   rule(L,101,R,navy,2);
   y=118;
 
-  section('Match Conditions');
+  section('Match Conditions:');
   detailPair('Overs per innings at start',formatOvers(currentInput.firstOvers),'Minimum overs per innings',String(currentInput.minOversPerSide));
 
-  section('First Innings');
+  section('First Innings:');
   paragraph(team1+' - '+currentInput.firstRuns+' runs from '+firstOversAtFinish+' overs',{font:'F2',size:10,gap:relatedContentGap});
-  eventLines('First-Innings Interruptions',firstEvents,false);
+  eventLines('First-Innings Interruptions:',firstEvents,false);
 
-  section('Second Innings');
+  section('Second Innings:');
   paragraph(team2+' - '+readiness.finalRuns+wicketsText+' runs from '+secondOversAtFinish+' overs',{font:'F2',size:10,gap:relatedContentGap});
-  eventLines('Second-Innings Interruptions',secondEvents,false);
+  eventLines('Second-Innings Interruptions:',secondEvents,false);
 
-  section('Result');
+  section('Result:');
   paragraph(team1+' Final Score: '+currentInput.firstRuns+' from '+firstOversAtFinish+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
   paragraph(team2+' Final Score: '+readiness.finalRuns+wicketsText+' in '+secondOversAtFinish+' overs',{font:'F2',size:9.5,gap:relatedContentGap});
   paragraph(outcomeText,{font:'F2',size:10.5,color:red,gap:relatedContentGap});
 
-  section("Scorer's Details");
+  section("Scorer's Details:");
   if(capturedBy) paragraph(capturedBy,{font:'F2',size:9.5,gap:0});
 
   finishPage();
