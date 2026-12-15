@@ -228,7 +228,7 @@ export function describeInterruptionOutcome({ result, secondEvents = [], chasing
       const margin = par - score;
       return `${chasingTeam} are behind by ${margin} ${margin === 1 ? 'run' : 'runs'} (Par Score = ${par})`;
     }
-    return `Scores level with par (Par Score = ${par})`;
+    return `${chasingTeam} are level with par (Par Score = ${par})`;
   }
 
   if (score > par) {
