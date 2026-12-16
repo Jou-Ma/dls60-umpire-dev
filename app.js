@@ -942,9 +942,12 @@ function createReportPdfBlob() {
   const newPage = () => { if (commands.length) finishPage(); y = 52; };
   const ensure = height => { if (y + height > CONTENT_BOTTOM) newPage(); };
   const section = label => {
-    ensure(compactSingleInterruption ? 29 : 34); y += compactSingleInterruption ? 5 : 8; rect(L, y, 4, 18, accent);
-    text(label.toUpperCase(), L+13, y+2, 10, 'F2', navy);
-    y += compactSingleInterruption ? 23 : 29;
+    ensure(compactSingleInterruption ? 25 : 30);
+    y += compactSingleInterruption ? 4 : 6;
+    text(label.toUpperCase(), L+13, y, 10, 'F2', navy);
+    const underlineWidth = Math.min(R-L-13, Math.max(95, label.length*5.8));
+    rule(L+13, y+13, L+13+underlineWidth, navy, 0.8);
+    y += compactSingleInterruption ? 19 : 23;
   };
   const paragraph = (value, opts={}) => {
     const size = opts.size || 10, leading = opts.leading || 15;
@@ -954,15 +957,14 @@ function createReportPdfBlob() {
     y += opts.gap || 0;
   };
   const scoreCard = (label, score, detail, extra) => {
-    const cardHeight = compactSingleInterruption ? 66 : 75;
-    ensure(cardHeight + (compactSingleInterruption ? 10 : 19));
+    const cardHeight = compactSingleInterruption ? 66 : 72;
+    ensure(cardHeight + (compactSingleInterruption ? 8 : 12));
     rect(L, y, R-L, cardHeight, pale);
-    rect(L, y, 4, cardHeight, navy);
-    text(label.toUpperCase(), L+16, y+(compactSingleInterruption?8:10), 8, 'F2', muted);
-    text(score, L+16, y+(compactSingleInterruption?21:25), 17, 'F2', navy);
-    text(detail, L+16, y+(compactSingleInterruption?45:51), 9, 'F1', ink);
-    if (extra) text(extra, 360, y+(compactSingleInterruption?45:51), 8.5, 'F1', muted);
-    y += compactSingleInterruption ? 76 : 88;
+    text(label.toUpperCase(), L+16, y+(compactSingleInterruption?8:9), 8, 'F2', muted);
+    text(score, L+16, y+(compactSingleInterruption?21:23), 17, 'F2', navy);
+    text(detail, L+16, y+(compactSingleInterruption?45:47), 9, 'F1', ink);
+    if (extra) text(extra, 360, y+(compactSingleInterruption?45:47), 8.5, 'F1', muted);
+    y += cardHeight + (compactSingleInterruption ? 8 : 10);
   };
   const eventTable = (label, events) => {
     if (!events.length) return;
@@ -1002,6 +1004,7 @@ function createReportPdfBlob() {
   rect(0, 0, W, 9, navy);
   text('ELECTRONIC CRICKET TOOLKIT', L, 31, 8, 'F2', muted);
   text('DLS 6.0 - MATCH REPORT', L, 46, 22, 'F2', navy);
+  rule(L, 71, L+Math.min(340, 'DLS 6.0 - MATCH REPORT'.length*11.2), navy, 1.1);
   const titleLines = wrap(title, 70);
   let titleY = 80;
   titleLines.forEach(line => { text(line, L, titleY, 13, 'F1', ink); titleY += 18; });
