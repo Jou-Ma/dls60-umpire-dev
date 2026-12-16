@@ -943,7 +943,7 @@ function createReportPdfBlob() {
     text(label.toUpperCase(), L+13, y, 10, 'F2', navy);
     const width = Math.min(R-L-13, Math.max(90, label.length*5.7));
     rule(L+13, y+12.5, L+13+width, navy, 0.75);
-    y += 16;
+    y += 11.5;
   };
   const paragraph = (value, opts={}) => {
     const size = opts.size || 9, leading = opts.leading || 12;
@@ -963,7 +963,7 @@ function createReportPdfBlob() {
     text(score, L+16, y+25, 16, 'F2', navy);
     text(detail, L+16, y+51, 8.5, 'F1', ink);
     if (extra) text(extra, L+310, y+51, 8.5, 'F1', muted);
-    y += h + 7;
+    y += h + 6;
   };
   const eventTable = (label, events) => {
     if (!events.length) return;
@@ -1010,11 +1010,11 @@ function createReportPdfBlob() {
   text('DLS 6.0 - MATCH REPORT', L, 40, 17, 'F2', navy);
   rule(L, 62, L+225, navy, 1.1);
   const titleLines = wrap(title, 76);
-  let titleY = 70;
+  let titleY = 62;
   titleLines.forEach(line => { text(line, L, titleY, 9.5, 'F1', ink); titleY += 12; });
-  y = titleY + 7;
-  paragraph([competition, venue, matchDate].join(' | '), { size:9, color:muted, leading:12, gap:3 });
-  paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:12, gap:3});
+  y = titleY + 4.5;
+  paragraph([competition, venue, matchDate].join(' | '), { size:9, color:muted, leading:12, gap:2 });
+  paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:12, gap:5});
 
   section('First innings - '+team1, 0);
   scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+prettyOvers(currentResult.firstRemainingOvers), 'Overs available at start: '+formatOvers(currentInput.firstOvers));
@@ -1039,7 +1039,7 @@ function createReportPdfBlob() {
   text(String(reportTarget)+' RUNS', L+16, targetTop+25, 17, 'F2', navy);
   text('Penalty runs, if any, are included in the target.', L+205, targetTop+39, 8, 'F1', muted);
   text('In '+reportTargetOvers+' overs.', L+16, targetTop+51, 8.5, 'F1', muted);
-  y = targetTop + 76;
+  y = targetTop + 70;
 
   section('Result', 0);
   const resultLines = wrap(resultText, 84);
