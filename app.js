@@ -1296,7 +1296,7 @@ function createTestReportPdfBlob() {
     chasingTeam: team2, defendingTeam: team1, secondEvents, finalOvers: readiness.finalOvers,
     reportOutcome: readiness.reportOutcome
   });
-  const outcomeText = resultText.split(' · ').pop();
+  const outcomeText = resultText.split(' | ').pop();
   const reportTargetArgs = { result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost, secondEvents, finalOvers: readiness.finalOvers };
   const reportTarget = getReportTarget(reportTargetArgs);
   const reportTargetOvers = formatOvers(getReportTargetOvers(reportTargetArgs));
