@@ -873,11 +873,11 @@ function createReportPdfBlob() {
   if (!readiness.eligible) throw new Error(readiness.message);
 
   const safe = value => String(value ?? '').normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '').replace(/[–—]/g, '-')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[–—]/g, '-')
     .replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
-    .replace(/[^\\x20-\\x7E]/g, '');
+    .replace(/[^\x20-\x7E]/g, '');
   const esc = value => safe(value).replace(/\\/g, '\\\\')
-    .replace(/\\(/g, '\\(').replace(/\\)/g, '\\)');
+    .replace(/\(/g, '\\(').replace(/\)/g, '\\)');
   const team1 = $('reportFirstTeam').value.trim() || 'Team batting first';
   const team2 = $('reportSecondTeam').value.trim() || 'Team batting second';
   const competition = $('reportCompetition').value.trim() || '-';
@@ -892,7 +892,7 @@ function createReportPdfBlob() {
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
   const firstOversAtFinish = formatOvers(currentResult.firstRemainingOvers);
   const secondOversAtFinish = readiness.finalOvers == null
-    ? (secondEvents.length ? formatOvers(secondEvents[secondEvents.length - 1].oversBowled) : formatOvers(currentResult.finalSecondOvers))
+    ? (secondEvents.length ? formatOvers(secondEvents[secondEvents.length - 1].oversBowled) : '-')
     : formatOvers(readiness.finalOvers);
   const wicketsText = readiness.wicketsLost == null ? '' : '/' + readiness.wicketsLost;
   const resultText = describeReportOutcome({
@@ -901,10 +901,7 @@ function createReportPdfBlob() {
     reportOutcome: readiness.reportOutcome
   });
   const outcomeText = resultText.split(' | ').pop();
-  const reportTargetArgs = {
-    result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost,
-    secondEvents, finalOvers: readiness.finalOvers
-  };
+  const reportTargetArgs = { result: currentResult, finalRuns: readiness.finalRuns, wicketsLost: readiness.wicketsLost, secondEvents, finalOvers: readiness.finalOvers };
   const reportTarget = getReportTarget(reportTargetArgs);
   const reportTargetOvers = formatOvers(getReportTargetOvers(reportTargetArgs));
 
@@ -921,7 +918,7 @@ function createReportPdfBlob() {
     commands.push(color+' RG '+thickness+' w '+x1+' '+(H-top).toFixed(2)+' m '+x2+' '+(H-top).toFixed(2)+' l S');
   };
   const wrap = (value, maxChars=88) => {
-    const words = safe(value).split(/\\s+/);
+    const words = safe(value).split(/\s+/);
     const lines=[]; let line='';
     for (const word of words) {
       const next=line ? line+' '+word : word;
@@ -937,15 +934,14 @@ function createReportPdfBlob() {
     text('Verify official decisions against the authorised DLS application and applicable playing conditions.', L, 808, 7.2, 'F1', muted);
     text('Page '+pageNo, 510, 783, 7.5, 'F1', muted);
   };
-  const finishPage = () => { footer(); pages.push(commands.join('\\n')); pageNo++; commands=[]; };
+  const finishPage = () => { footer(); pages.push(commands.join('\n')); pageNo++; commands=[]; };
   const newPage = () => { if(commands.length) finishPage(); y=52; };
   const ensure = height => { if(y+height>BOTTOM) newPage(); };
 
-  // Agreed report spacing: 20 px between major sections, 8 px below headings,
-  // and 5 px between related content. The footer remains at the page bottom.
-  const majorSectionGap = 15;
-  const headingContentGap = 6;
-  const relatedContentGap = 3.75;
+  // Convert the agreed CSS-pixel spacing rhythm to PDF points.
+  const majorSectionGap = 15;      // 20 px
+  const headingContentGap = 6;    // 8 px
+  const relatedContentGap = 3.75; // 5 px
   const section = (label, major=true) => {
     ensure(22 + (major ? majorSectionGap : 0));
     y += major ? majorSectionGap : 0;
@@ -970,10 +966,7 @@ function createReportPdfBlob() {
   };
   const eventLines = (label,events,firstInnings=false) => {
     section(label,false);
-    if(!events.length){
-      paragraph('No '+(firstInnings?'first':'second')+'-innings interruptions recorded.',{color:muted,gap:relatedContentGap});
-      return;
-    }
+    if(!events.length){paragraph('No '+(firstInnings?'first':'second')+'-innings interruptions recorded.',{color:muted,gap:relatedContentGap});return;}
     events.forEach((event,index)=>{
       const loss=event.allRemainingLost ? 'all remaining' : formatOvers(event.oversLost);
       const score=event.scoreAtEvent == null ? '-' : String(event.scoreAtEvent);
@@ -992,7 +985,7 @@ function createReportPdfBlob() {
 
   section('First Innings:');
   paragraph(team1+' - '+currentInput.firstRuns+' runs from '+firstOversAtFinish+' overs',{font:'F2',size:10,gap:relatedContentGap});
-  eventLines('First-Innings Interruptions:',firstEvents,true);
+  eventLines('First-Innings Interruptions:',firstEvents,false);
 
   section('Second Innings:');
   paragraph(team2+' - '+readiness.finalRuns+wicketsText+' runs from '+secondOversAtFinish+' overs',{font:'F2',size:10,gap:relatedContentGap});
@@ -1016,14 +1009,14 @@ function createReportPdfBlob() {
   pages.forEach((stream,index)=>{
     const pageId=5+index*2, contentId=pageId+1; refs.push(pageId+' 0 R');
     objs[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>';
-    objs[contentId]='<< /Length '+stream.length+' >>\\nstream\\n'+stream+'\\nendstream';
+    objs[contentId]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';
   });
   objs[2]='<< /Type /Pages /Kids ['+refs.join(' ')+'] /Count '+pages.length+' >>';
-  let pdf='%PDF-1.4\\n'; const offsets=[0];
-  for(let id=1;id<objs.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\\n'+objs[id]+'\\nendobj\\n';}
-  const xref=pdf.length; pdf+='xref\\n0 '+objs.length+'\\n0000000000 65535 f \\n';
-  for(let id=1;id<objs.length;id++) pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \\n';
-  pdf+='trailer\\n<< /Size '+objs.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF';
+  let pdf='%PDF-1.4\n'; const offsets=[0];
+  for(let id=1;id<objs.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\n'+objs[id]+'\nendobj\n';}
+  const xref=pdf.length; pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for(let id=1;id<objs.length;id++) pdf+=String(offsets[id]).padStart(10,'0')+' 00000 n \n';
+  pdf+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return new Blob([new TextEncoder().encode(pdf)],{type:'application/pdf'});
 }
 function createParScoreReportPdfBlob(tableType = activeTable) {
