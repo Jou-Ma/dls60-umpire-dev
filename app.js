@@ -1041,11 +1041,7 @@ function createReportPdfBlob() {
 
   ensure(74);
   section('Result');
-  const finalScoreText = team2+' Final Score: '+ready.finalRuns+(ready.wicketsLost == null ? '' : '/'+ready.wicketsLost);
-  const formattedResultText = resultText
-    .replace(team2+' Final Score:', '| '+team2+' Final Score:')
-    .replace(finalScoreText, finalScoreText+' |');
-  const resultLines = wrap(formattedResultText, 76);
+  const resultLines = wrap(resultText, 76);
   const resultHeight = Math.max(48, resultLines.length*17+20);
   rect(L, y, R-L, resultHeight, '0.96 0.97 0.98');
   resultLines.forEach((line, index) => text(line, L+15, y+13+index*17, 11, index===0?'F2':'F1', ink));
