@@ -307,24 +307,24 @@ export function describeReportOutcome({
   const reportTarget = getReportTarget({ result, finalRuns, wicketsLost, secondEvents, finalOvers });
 
   if (effectiveResult.noResult) {
-    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · No Result.`;
+    return `DLS Target: ${reportTarget} | ${chasingTeam} Final Score: ${score} | No Result.`;
   }
 
   if (interruptionOutcome && !interruptionOutcome.includes(' need ')) {
-    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · ${interruptionOutcome}.`;
+    return `DLS Target: ${reportTarget} | ${chasingTeam} Final Score: ${score} | ${interruptionOutcome}.`;
   }
 
   if (finalRuns >= result.target) {
     // DLS winning margins are expressed against par, not as wickets remaining.
     // The revised target is one run above par, so this is the margin in runs.
     const runsMargin = finalRuns - result.target + 1;
-    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · ${chasingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
+    return `DLS Target: ${reportTarget} | ${chasingTeam} Final Score: ${score} | ${chasingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
   }
 
   if (finalRuns === result.target - 1) {
-    return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · Match tied.`;
+    return `DLS Target: ${reportTarget} | ${chasingTeam} Final Score: ${score} | Match tied.`;
   }
 
   const runsMargin = result.target - finalRuns - 1;
-  return `DLS Target: ${reportTarget} · ${chasingTeam} Final Score: ${score} · ${defendingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
+  return `DLS Target: ${reportTarget} | ${chasingTeam} Final Score: ${score} | ${defendingTeam} won by ${runsMargin} run${runsMargin === 1 ? '' : 's'}.`;
 }
