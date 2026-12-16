@@ -880,8 +880,8 @@ function createReportPdfBlob() {
     .replace(/\(/g, '\\(').replace(/\)/g, '\\)');
   const team1 = $('reportFirstTeam').value.trim() || 'Team batting first';
   const team2 = $('reportSecondTeam').value.trim() || 'Team batting second';
-  const competition = $('reportCompetition').value.trim();
-  const venue = $('reportVenue').value.trim();
+  const competition = $('reportCompetition').value.trim() || 'Unknown Comp';
+  const venue = $('reportVenue').value.trim() || 'Unknown Venue';
   const dateValue = $('reportDate').value;
   const matchDate = dateValue
     ? new Date(dateValue + 'T12:00:00').toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
@@ -898,21 +898,15 @@ function createReportPdfBlob() {
   const firstEvents = Array.isArray(currentInput.firstEvents) ? currentInput.firstEvents : [];
   const secondEvents = Array.isArray(currentInput.secondEvents) ? currentInput.secondEvents : [];
 
-  const compactSingleInterruption = firstEvents.length + secondEvents.length <= 1;
-  const W = 595.28, H = 841.89, L = 48, R = 547, CONTENT_BOTTOM = 735;
+  const W = 595.28, H = 841.89, L = 48, R = 547;
+  const CONTENT_BOTTOM = 650;
   const pages = [];
   let commands = [], y = 0, pageNo = 1;
   const navy = '0.10 0.20 0.32', ink = '0.13 0.17 0.22';
-  const muted = '0.38 0.43 0.49', pale = '0.94 0.96 0.98';
-  const accent = '0.90 0.43 0.12', white = '1 1 1';
-  const text = (value, x, top, size=10, font='F1', color=ink) => {
+  const muted = '0.38 0.43 0.49', pale = '0.93 0.95 0.98';
+  const white = '1 1 1', rowFill = '0.96 0.97 0.98';
+  const text = (value, x, top, size=9, font='F1', color=ink) => {
     commands.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+(H-top-size).toFixed(2)+' Tm ('+esc(value)+') Tj ET');
-  };
-  const centeredText = (value, centerX, top, size=10, font='F1', color=ink) => {
-    const str = safe(value);
-    const widthFactor = ch => 'ilI.,:;!|'.includes(ch) ? 0.22 : 'MW@%'.includes(ch) ? 0.85 : 'frt()[]'.includes(ch) ? 0.32 : 0.52;
-    const width = [...str].reduce((sum,ch)=>sum+widthFactor(ch),0)*size;
-    text(value, centerX-width/2, top, size, font, color);
   };
   const rect = (x, top, width, height, color) => {
     commands.push(color+' rg '+x+' '+(H-top-height).toFixed(2)+' '+width+' '+height+' re f');
@@ -939,121 +933,124 @@ function createReportPdfBlob() {
     text('Page '+pageNo, 510, 783, 7.5, 'F1', muted);
   };
   const finishPage = () => { footer(); pages.push(commands.join('\n')); pageNo++; commands = []; };
-  const newPage = () => { if (commands.length) finishPage(); y = 52; };
+  const newPage = () => { if (commands.length) finishPage(); y = 30; };
   const ensure = height => { if (y + height > CONTENT_BOTTOM) newPage(); };
-  const section = label => {
-    ensure(compactSingleInterruption ? 25 : 30);
-    y += compactSingleInterruption ? 4 : 6;
+
+  // Template typography and section rhythm: fixed dimensions, not adaptive compact/expanded modes.
+  const section = (label, topGap=0) => {
+    ensure(22 + topGap);
+    y += topGap;
     text(label.toUpperCase(), L+13, y, 10, 'F2', navy);
-    const underlineWidth = Math.min(R-L-13, Math.max(95, label.length*5.8));
-    rule(L+13, y+13, L+13+underlineWidth, navy, 0.8);
-    y += compactSingleInterruption ? 19 : 23;
+    const width = Math.min(R-L-13, Math.max(90, label.length*5.7));
+    rule(L+13, y+12.5, L+13+width, navy, 0.75);
+    y += 16;
   };
   const paragraph = (value, opts={}) => {
-    const size = opts.size || 10, leading = opts.leading || 15;
-    const lines = wrap(value, opts.maxChars || 88);
+    const size = opts.size || 9, leading = opts.leading || 12;
+    const lines = wrap(value, opts.maxChars || 94);
     ensure(lines.length * leading + (opts.gap || 0));
-    for (const line of lines) { text(line, L+(opts.indent||0), y, size, opts.font||'F1', opts.color||ink); y += leading; }
+    for (const line of lines) {
+      text(line, opts.x == null ? L : opts.x, y, size, opts.font || 'F1', opts.color || ink);
+      y += leading;
+    }
     y += opts.gap || 0;
   };
   const scoreCard = (label, score, detail, extra) => {
-    const cardHeight = compactSingleInterruption ? 66 : 72;
-    ensure(cardHeight + (compactSingleInterruption ? 8 : 12));
-    rect(L, y, R-L, cardHeight, pale);
-    text(label.toUpperCase(), L+16, y+(compactSingleInterruption?8:9), 8, 'F2', muted);
-    text(score, L+16, y+(compactSingleInterruption?21:23), 17, 'F2', navy);
-    text(detail, L+16, y+(compactSingleInterruption?45:47), 9, 'F1', ink);
-    if (extra) text(extra, 360, y+(compactSingleInterruption?45:47), 8.5, 'F1', muted);
-    y += cardHeight + (compactSingleInterruption ? 8 : 10);
+    const h = 65;
+    ensure(h + 8);
+    rect(L, y, R-L, h, pale);
+    text(label.toUpperCase(), L+16, y+10, 8, 'F2', muted);
+    text(score, L+16, y+25, 16, 'F2', navy);
+    text(detail, L+16, y+51, 8.5, 'F1', ink);
+    if (extra) text(extra, L+310, y+51, 8.5, 'F1', muted);
+    y += h + 7;
   };
   const eventTable = (label, events) => {
     if (!events.length) return;
-    ensure(84);
-    section(label);
-    const cols = [L+10, L+75, L+175, L+270, L+380];
-    const drawTableHeader = () => {
-      rect(L, y, R-L, 22, navy);
-      text('No.', cols[0], y+6, 8, 'F2', white);
-      text('Overs', cols[1], y+6, 8, 'F2', white);
-      text('Score', cols[2], y+6, 8, 'F2', white);
-      text('Wickets', cols[3], y+6, 8, 'F2', white);
-      text('Overs lost', cols[4], y+6, 8, 'F2', white);
-      y += 22;
-    };
-    drawTableHeader();
+    section(label, 0);
+    ensure(42);
+    const cols = [L+10, L+80, L+180, L+280, L+400];
+    const headerH = 19, rowH = 22.5;
+    rect(L, y, R-L, headerH, navy);
+    text('No.', cols[0], y+5, 8, 'F2', white);
+    text('Overs', cols[1], y+5, 8, 'F2', white);
+    text('Score', cols[2], y+5, 8, 'F2', white);
+    text('Wickets', cols[3], y+5, 8, 'F2', white);
+    text('Overs lost', cols[4], y+5, 8, 'F2', white);
+    y += headerH;
     events.forEach((event, index) => {
-      const pageBeforeRow = pageNo;
-      ensure(25);
-      if (pageNo !== pageBeforeRow) drawTableHeader();
-      if (index % 2 === 0) rect(L, y, R-L, 25, '0.96 0.97 0.98');
+      if (y + rowH > CONTENT_BOTTOM) {
+        newPage();
+        rect(L, y, R-L, headerH, navy);
+        text('No.', cols[0], y+5, 8, 'F2', white);
+        text('Overs', cols[1], y+5, 8, 'F2', white);
+        text('Score', cols[2], y+5, 8, 'F2', white);
+        text('Wickets', cols[3], y+5, 8, 'F2', white);
+        text('Overs lost', cols[4], y+5, 8, 'F2', white);
+        y += headerH;
+      }
+      if (index % 2 === 0) rect(L, y, R-L, rowH, rowFill);
       const values = [
         String(index+1),
         String(ballsToOvers(oversToBalls(event.oversBowled))),
         String(event.scoreAtEvent == null ? '-' : event.scoreAtEvent),
-        String(event.wickets),
-        String(ballsToOvers(oversToBalls(event.oversLost)))
+        String(event.wickets == null ? '-' : event.wickets),
+        event.allRemainingLost ? 'a' : String(ballsToOvers(oversToBalls(event.oversLost)))
       ];
-      values.forEach((value, i) => text(value, cols[i], y+7, 9, 'F1', ink));
-      rule(L, y+25, R, '0.87 0.89 0.91', 0.4);
-      y += 25;
+      values.forEach((value, i) => text(value, cols[i], y+6, 8.5, 'F1', ink));
+      rule(L, y+rowH, R, '0.87 0.89 0.91', 0.4);
+      y += rowH;
     });
-    y += compactSingleInterruption ? 5 : 10;
+    y += 5;
   };
 
-  // Header and match identification
+  // Header: match the supplied report's exact left alignment and compact vertical placement.
   rect(0, 0, W, 9, navy);
-  text('ELECTRONIC CRICKET TOOLKIT', L, 31, 8, 'F2', muted);
-  text('DLS 6.0 - MATCH REPORT', L, 46, 22, 'F2', navy);
-  rule(L, 71, L+Math.min(340, 'DLS 6.0 - MATCH REPORT'.length*11.2), navy, 1.1);
-  const titleLines = wrap(title, 70);
-  let titleY = 80;
-  titleLines.forEach(line => { text(line, L, titleY, 13, 'F1', ink); titleY += 18; });
-  y = titleY + 8;
-  const meta = [competition, venue, matchDate].filter(Boolean).join('  |  ');
-  paragraph(meta, { size:9, color:muted, leading:13, gap:compactSingleInterruption?2:5 });
-  paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:13, gap:compactSingleInterruption?4:9});
+  text('ELECTRONIC CRICKET TOOLKIT', L, 28, 8, 'F2', muted);
+  text('DLS 6.0 - MATCH REPORT', L, 40, 17, 'F2', navy);
+  rule(L, 62, L+225, navy, 1.1);
+  const titleLines = wrap(title, 76);
+  let titleY = 70;
+  titleLines.forEach(line => { text(line, L, titleY, 9.5, 'F1', ink); titleY += 12; });
+  y = titleY + 7;
+  paragraph([competition, venue, matchDate].join(' | '), { size:9, color:muted, leading:12, gap:3 });
+  paragraph('Format: '+currentInput.matchTypeLabel.replace(/;\s*minimum\s+\d+\s+overs\/side/gi, '')+'; minimum '+currentInput.minOversPerSide+' overs per side.', {size:9, leading:12, gap:3});
 
-  section('First innings - '+team1);
+  section('First innings - '+team1, 0);
   scoreCard('First innings score', currentInput.firstRuns+' runs', 'Overs faced: '+prettyOvers(currentResult.firstRemainingOvers), 'Overs available at start: '+formatOvers(currentInput.firstOvers));
 
-  section('Second innings - '+team2);
+  section('Second innings - '+team2, 0);
   scoreCard('Second innings score', ready.finalRuns+(ready.wicketsLost==null?'':'/'+ready.wicketsLost), 'Overs faced: '+(finalOvers||secondOvers), 'Overs available at start: '+formatOvers(currentInput.secondOvers));
-  paragraph('Penalty runs awarded to '+team1+' while '+team2+' batted: '+penaltyRuns, {size:9,color:muted,gap:compactSingleInterruption?2:4});
+  paragraph('Penalty runs awarded to '+team1+' while '+team2+' batted: '+penaltyRuns, {size:8.5,color:muted,leading:11,gap:1});
 
   eventTable('First-innings interruption record', firstEvents);
   eventTable('Second-innings interruption record', secondEvents);
 
-  const targetHeight = compactSingleInterruption ? 76 : 88;
-  ensure(compactSingleInterruption ? 102 : 120);
   const reportTargetArgs = {
-    result: currentResult,
-    finalRuns: ready.finalRuns,
-    wicketsLost: ready.wicketsLost,
-    secondEvents,
-    finalOvers: ready.finalOvers
+    result: currentResult, finalRuns: ready.finalRuns, wicketsLost: ready.wicketsLost,
+    secondEvents, finalOvers: ready.finalOvers
   };
   const reportTarget = getReportTarget(reportTargetArgs);
   const reportTargetOvers = formatOvers(getReportTargetOvers(reportTargetArgs));
-  section('Revised DLS target');
-  rect(L, y, R-L, targetHeight, '0.92 0.95 0.98');
-  text('TARGET', L+16, y+(compactSingleInterruption?9:12), 8, 'F2', muted);
-  text(String(reportTarget)+' RUNS', L+16, y+(compactSingleInterruption?21:27), 23, 'F2', navy);
-  text('Penalty runs, if any, are included in the target.', L+205, y+(compactSingleInterruption?32:38), 8.5, 'F1', muted);
-  text('In '+reportTargetOvers+' overs.', L+16, y+(compactSingleInterruption?53:61), 9, 'F1', muted);
-  y += compactSingleInterruption ? 88 : 103;
+  section('Revised DLS target', 0);
+  const targetTop = y;
+  rect(L, targetTop, R-L, 64, '0.92 0.95 0.98');
+  text('TARGET', L+16, targetTop+11, 8, 'F2', muted);
+  text(String(reportTarget)+' RUNS', L+16, targetTop+25, 17, 'F2', navy);
+  text('Penalty runs, if any, are included in the target.', L+205, targetTop+39, 8, 'F1', muted);
+  text('In '+reportTargetOvers+' overs.', L+16, targetTop+51, 8.5, 'F1', muted);
+  y = targetTop + 76;
 
-  ensure(74);
-  section('Result');
-  const resultLines = wrap(resultText, 76);
-  const resultHeight = Math.max(48, resultLines.length*17+20);
-  rect(L, y, R-L, resultHeight, '0.96 0.97 0.98');
-  resultLines.forEach((line, index) => text(line, L+15, y+13+index*17, 11, index===0?'F2':'F1', ink));
-  y += resultHeight + 12;
+  section('Result', 0);
+  const resultLines = wrap(resultText, 84);
+  const resultHeight = Math.max(42, resultLines.length*14+18);
+  rect(L, y, R-L, resultHeight, rowFill);
+  resultLines.forEach((line, index) => text(line, L+16, y+14+index*14, 10, 'F2', ink));
+  y += resultHeight + 5;
 
   const preparedBy = $('reportCapturerFullName').value.trim();
-  if (preparedBy) paragraph('Report prepared by: '+preparedBy, {size:8.5,color:muted,gap:3});
+  if (preparedBy) paragraph('Report prepared by: '+preparedBy, {size:8.5,color:muted,leading:11,gap:0});
 
-  // Finalise the DLS Match Report without embedding the separate ball-by-ball report.
   finishPage();
 
   const objs = [];
