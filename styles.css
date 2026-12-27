@@ -654,6 +654,20 @@
 #matchForm.dev-form-compact>section:nth-of-type(2){padding-bottom:4px}
 #matchForm.dev-form-compact>section:nth-of-type(3){padding-top:4px}
 
+/* Keep the Reports heading and buttons aligned to the left. */
+.report-launch-actions{align-items:flex-start}
+.report-launch-label{
+  display:block;
+  width:100%;
+  color:var(--navy);
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.10em;
+  line-height:1.3;
+  text-transform:uppercase;
+  margin:0 0 1px;
+}
+
 /* Development environment branding. Keep functional styling aligned with Production. */
 .topbar{background:#e87518}
 .brand-mark{border-color:#ffd1a8}
