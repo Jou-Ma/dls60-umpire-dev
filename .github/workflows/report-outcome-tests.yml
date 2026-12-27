@@ -18,3 +18,5 @@ jobs:
           node-version: 22
       - name: Run report outcome tests
         run: node --experimental-default-type=module --test tests/report-outcome.test.mjs
+      - name: Run environment isolation tests
+        run: node --experimental-default-type=module --test tests/environment-isolation.test.mjs
