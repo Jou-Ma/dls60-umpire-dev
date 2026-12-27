@@ -1,4 +1,5 @@
-const CACHE_NAME = 'dls60-umpire-dev-shell-v115';
+// Increment this cache version for every application release so installed clients replace every shell asset.
+const CACHE_NAME = 'dls60-umpire-dev-shell-v116';
 const APP_SHELL = [
   './', './index.html', './styles.css', './app.js', './engine.js',
   './manifest.webmanifest', './report.js', './match-record.js', './release.js', './icon.svg'
@@ -9,7 +10,7 @@ const NETWORK_TIMEOUT_MS = 2500;
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
