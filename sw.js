@@ -1,8 +1,10 @@
-const CACHE_NAME = 'dls60-umpire-dev-shell-v113';
+const CACHE_NAME = 'dls60-umpire-dev-shell-v114';
 const APP_SHELL = [
   './', './index.html', './styles.css', './app.js', './engine.js',
   './manifest.webmanifest', './report.js', './match-record.js', './release.js', './icon.svg'
 ];
+const APP_SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
+const NETWORK_TIMEOUT_MS = 2500;
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -23,23 +25,58 @@ self.addEventListener('activate', event => {
   );
 });
 
+async function networkFirstWithTimeout(request) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+  try {
+    const response = await fetch(request, { cache: 'no-cache', signal: controller.signal });
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Online: check the deployed file first and refresh the offline copy.
-  // Offline: fall back to the last successfully cached response.
-  event.respondWith(
-    fetch(event.request, { cache: 'no-cache' })
-      .then(response => {
-        if (!response || !response.ok) return response;
-        return caches.open(CACHE_NAME)
-          .then(cache => cache.put(event.request, response.clone()))
-          .then(() => response);
-      })
-      .catch(() => caches.match(event.request).then(cached =>
-        cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : Promise.reject())
-      ))
-  );
+  event.respondWith((async () => {
+    // The application shell is served immediately from the installed offline copy.
+    // A new shell is downloaded and installed by the service-worker update lifecycle.
+    if (APP_SHELL_URLS.has(event.request.url)) {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(event.request, { cache: 'no-cache' });
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(event.request, response.clone());
+        }
+        return response;
+      } catch {
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('./index.html')) || Response.error();
+        }
+        return Response.error();
+      }
+    }
+
+    // Other same-origin requests get a short network attempt, then use the last
+    // successful cached response instead of waiting indefinitely on weak signal.
+    try {
+      return await networkFirstWithTimeout(event.request);
+    } catch {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      if (event.request.mode === 'navigate') {
+        return (await caches.match('./index.html')) || Response.error();
+      }
+      return Response.error();
+    }
+  })());
 });
