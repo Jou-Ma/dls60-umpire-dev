@@ -14,6 +14,7 @@ This repository contains the **development deployment** of the Electronic Cricke
 - Match data and records remain on the current browser/device. Private archive uploads are deliberately disabled in this deployment.
 - The development service worker uses a development-specific cache name and only removes older development caches. It does not clear Production caches.
 - The application shell is loaded cache-first from the installed offline copy. A newly deployed shell is obtained through the service-worker update process; a successful first installation still requires a network connection.
+- Other same-origin requests make a network attempt with a 2.5-second timeout, then fall back to the last cached response when available.
 - Use this deployment to test interface, workflow, reporting and offline behaviour before any separately approved Production promotion.
 
 ## Running the engine tests
