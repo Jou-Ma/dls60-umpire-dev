@@ -1,20 +1,30 @@
-# DLS 6.0 Umpire Calculator — Development
+# Electronic Cricket Toolkit — Development
 
-This is the **development deployment** of the DLS 6.0 Umpire Calculator. It is a separate copy of the application sourced from the `dev` branch of the main project repository.
+This repository contains the **development deployment** of the Electronic Cricket Toolkit (ECT), a browser-based, offline-capable umpiring resource with DLS 6.0 calculations, interruption calculations and PowerPlay reference tables.
 
 - Development site: https://jou-ma.github.io/dls60-umpire-dev/
-- Source repository: https://github.com/Jou-Ma/dls60-umpire/tree/dev
+- Development repository: https://github.com/Jou-Ma/dls60-umpire-dev
 - Production site: https://jou-ma.github.io/dls60-umpire/
+- Production repository: https://github.com/Jou-Ma/dls60-umpire
 
-## Important differences from production
+## Development environment
 
-- This copy is clearly marked as DEVELOPMENT.
-- Match records are saved only in the current browser/device.
-- Uploads to the production private match archive are disabled in this deployment.
-- The development service worker uses its own cache name and only removes development caches. It must not clear production caches.
-- This deployment is for interface and workflow testing. Do not use it as the official match-day calculator.
+- The application is clearly identified as **DEVELOPMENT** and has its own release version/build number.
+- Development and Production are separate deployments. Changes in this repository do not automatically update Production.
+- Match data and records remain on the current browser/device. Private archive uploads are deliberately disabled in this deployment.
+- The development service worker uses a development-specific cache name and only removes older development caches. It does not clear Production caches.
+- The application shell is loaded cache-first from the installed offline copy. A newly deployed shell is obtained through the service-worker update process; a successful first installation still requires a network connection.
+- Use this deployment to test interface, workflow, reporting and offline behaviour before any separately approved Production promotion.
 
-The calculation engine and application functionality are initially copied from the development branch. Changes made here do not automatically flow back to the source repository or production.
+## Running the engine tests
+
+The repository does not contain a `package.json`, so `npm test` is not configured. With Node.js installed, run the test script directly from the repository root:
+
+```sh
+node --experimental-default-type=module tests/run-tests.js
+```
+
+The test script runs the JavaScript engine/reference checks. It does not replace browser testing of the user interface, PDF reports, installation or service-worker/offline behaviour.
 
 ## Enable GitHub Pages
 
