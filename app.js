@@ -1475,7 +1475,7 @@ $('exportCsv').addEventListener('click', () => {
   downloadBlob(`${safeFilename(currentInput?.matchName)}-${$('exportCsv').dataset.table}-par-scores.csv`, lines.join('\r\n'), 'text/csv;charset=utf-8');
 });
 
-const STORAGE_KEY = 'dls60-umpire-saved-v1';
+const STORAGE_KEY = 'dls60-umpire-dev-saved-v1';
 function getSaved() {
   try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(data) ? data : []; }
   catch { return []; }
